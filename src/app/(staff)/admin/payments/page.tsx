@@ -1,6 +1,6 @@
 import { getWorkspaceText } from "@/lib/i18n/server";
 
-import { Text } from "@/lib/i18n/workspace-text";
+import { Text, DateText } from "@/lib/i18n/workspace-text";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
@@ -84,32 +84,64 @@ export default async function Payments({
           )}
         </section>
       )}
-      <div className="operation-grid">
-        {items.map((p) => (
-          <article className="workspace-panel payment-overview-card" key={`${p.kind}:${p.id}`}>
-            <span className="status-pill">
-              {p.amount === 0 && p.state === "verified" ? "No fee due" : filters[p.state]}
-            </span>
-            <h2>
-              {p.applicant} <Text>{"· TZS"}</Text> {p.amount.toLocaleString("en")}
-            </h2>
-            <p>{p.title}</p>
-            <div className="workspace-action-row">
-              {p.receipt_id && (
-                <Link className="text-link" href={`/admin/receipts/${p.receipt_id}`}>
-                  {p.receipt_status === "pending" ? "Review receipt →" : "View receipt →"}
-                </Link>
-              )}
-              <Link
-                className="text-link"
-                href={p.kind === "package" ? `/admin/applications/${p.id}` : `/admin/cases/${p.user_id}`}
-              >
-                {p.kind === "package" ? "Open application →" : "Open consultation →"}
-              </Link>
-            </div>
-          </article>
-        ))}
-      </div>
+      {!!items.length && (
+        <section className="workspace-panel table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <Text>{"Applicant"}</Text>
+                </th>
+                <th scope="col">
+                  <Text>{"Payment"}</Text>
+                </th>
+                <th scope="col">
+                  <Text>{"Status"}</Text>
+                </th>
+                <th scope="col">
+                  <Text>{"Amount"}</Text>
+                </th>
+                <th scope="col">
+                  <Text>{"Updated"}</Text>
+                </th>
+                <th scope="col" />
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((p) => (
+                <tr key={`${p.kind}:${p.id}`}>
+                  <td>{p.applicant}</td>
+                  <td>{p.title}</td>
+                  <td>
+                    <span className="status-pill">
+                      {p.amount === 0 && p.state === "verified" ? translate("No fee due") : filters[p.state]}
+                    </span>
+                  </td>
+                  <td>{p.amount ? `TZS ${p.amount.toLocaleString("en")}` : "—"}</td>
+                  <td>
+                    <DateText value={p.updated_at} />
+                  </td>
+                  <td>
+                    <div className="payment-row-links">
+                      {p.receipt_id && (
+                        <Link className="text-link" href={`/admin/receipts/${p.receipt_id}`}>
+                          {p.receipt_status === "pending" ? translate("Review receipt") : translate("View receipt")}
+                        </Link>
+                      )}
+                      <Link
+                        className="text-link"
+                        href={p.kind === "package" ? `/admin/applications/${p.id}` : `/admin/cases/${p.user_id}`}
+                      >
+                        {p.kind === "package" ? translate("Open application") : translate("Open consultation")}
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <nav className="pagination" aria-label={translate("Payment pages")}>
         <span>
           {count} <Text>{"payments · Page"}</Text> {page} <Text>{"of"}</Text> {totalPages}

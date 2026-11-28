@@ -5,17 +5,29 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
 import { NotificationComposer } from "@/features/notifications/composer";
-export default async function Notifications({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+import { Button } from "@/components/ui/button";
+export default async function Notifications({
+  searchParams,
+}: {
+  searchParams: Promise<{ new?: string; q?: string; page?: string }>;
+}) {
   const [query, { db, user, role }, t] = await Promise.all([searchParams, requireStaff(true), getWorkspaceText()]);
   const composerKey = query.new || "initial";
+  const search = (query.q || "").trim();
+  const page = Math.min(10000, Math.max(1, Number.parseInt(query.page || "1", 10) || 1));
+  const read = db
+    .from("account_notifications")
+    .select("id,title,body,recipient_id,created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range((page - 1) * 20, page * 20 - 1);
   const [people, messages] = await Promise.all([
     db.rpc("notification_recipients"),
-    db
-      .from("account_notifications")
-      .select("id,title,body,recipient_id,created_at")
-      .order("created_at", { ascending: false })
-      .limit(30),
+    search ? read.ilike("title", `%${search}%`) : read,
   ]);
+  const totalPages = Math.max(1, Math.ceil((messages.count || 0) / 20));
+  const pageLink = (number: number) =>
+    `/admin/notifications?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(number) })}`;
   if (people.error || messages.error) throw new Error("Notification workspace unavailable");
   const recipients = (people.data as { id: string; name: string }[]).map((person) => ({
     ...person,
@@ -45,9 +57,20 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
           <h2>
             <Text>{"Recently published"}</Text>
           </h2>
+          <form className="filter-bar" action="/admin/notifications" method="get">
+            <label className="field">
+              <Text>{"Search messages"}</Text>
+              <input type="search" name="q" defaultValue={search} />
+            </label>
+            <Button size="sm">
+              <Text>{"Apply filter"}</Text>
+            </Button>
+          </form>
           {!messages.data.length ? (
             <p>
-              <Text>{"No account notifications have been published."}</Text>
+              <Text>
+                {search ? "No notifications match your search." : "No account notifications have been published."}
+              </Text>
             </p>
           ) : (
             <ul className="notification-history">
@@ -64,6 +87,25 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
                 </li>
               ))}
             </ul>
+          )}
+          {!!messages.count && (
+            <div className="pagination">
+              <span>
+                {messages.count} <Text>{"messages · Page"}</Text> {page} <Text>{"of"}</Text> {totalPages}
+              </span>
+              <div className="flex gap-5">
+                {page > 1 && (
+                  <Link href={pageLink(page - 1)}>
+                    <Text>{"Previous"}</Text>
+                  </Link>
+                )}
+                {page < totalPages && (
+                  <Link href={pageLink(page + 1)}>
+                    <Text>{"Next"}</Text>
+                  </Link>
+                )}
+              </div>
+            </div>
           )}
           <Link href={"/admin/notifications?new=" + randomUUID()} className="text-link">
             <Text>{"Start a new message"}</Text>

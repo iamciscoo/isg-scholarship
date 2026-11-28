@@ -1085,6 +1085,11 @@
     "All statuses": "Tous les statuts",
     "Search images": "Rechercher des images",
     "No images match your search.": "Aucune image ne correspond.",
+    "Amount": "Montant",
+    "Updated": "Mis à jour",
+    "Search messages": "Rechercher des messages",
+    "No notifications match your search.": "Aucun message ne correspond.",
+    "messages · Page": "messages · Page",
     "Add another file": "Ajouter un autre fichier",
     "The applicant's answers are entered in the Application tab.": "Les réponses du candidat se trouvent dans l’onglet Application."
   }

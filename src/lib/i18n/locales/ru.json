@@ -1085,6 +1085,11 @@
     "All statuses": "Все статусы",
     "Search images": "Поиск изображений",
     "No images match your search.": "Нет подходящих изображений.",
+    "Amount": "Сумма",
+    "Updated": "Обновлено",
+    "Search messages": "Поиск сообщений",
+    "No notifications match your search.": "Нет подходящих сообщений.",
+    "messages · Page": "сообщений · Страница",
     "Add another file": "Добавить ещё файл",
     "The applicant's answers are entered in the Application tab.": "Ответы заявителя находятся на вкладке «Заявка»."
   }

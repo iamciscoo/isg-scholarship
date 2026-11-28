@@ -69,7 +69,14 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
                       <small>{row.email}</small>
                       {row.whatsapp && (
                         <small>
-                          <Text>{"WhatsApp"}</Text> {row.whatsapp}
+                          <Text>{"WhatsApp"}</Text>{" "}
+                          <a
+                            href={`https://wa.me/${row.whatsapp.replace(/\D/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {row.whatsapp}
+                          </a>
                         </small>
                       )}
                     </td>

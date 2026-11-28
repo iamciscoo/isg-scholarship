@@ -233,6 +233,11 @@ tr[data-href] td a:focus-visible {
   min-height: 44px;
   padding: 8px;
 }
+.payment-row-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .case-actions {
   margin-block: 12px;
   gap: 12px;
