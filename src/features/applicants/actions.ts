@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { adminClient } from "@/lib/supabase/admin";
 import { passwordSchema } from "@/lib/validation/auth";
+import { phoneNumber } from "@/lib/validation/phone";
 export type ProfileState = { error?: string; message?: string };
 export async function saveProfile(_state: ProfileState, fd: FormData): Promise<ProfileState> {
   const { db, user } = await requireUser();
@@ -11,7 +12,7 @@ export async function saveProfile(_state: ProfileState, fd: FormData): Promise<P
     .object({
       first_name: z.string().trim().min(1).max(80),
       last_name: z.string().trim().min(1).max(80),
-      phone: z.string().trim().min(7).max(25),
+      phone: phoneNumber(),
       nationality: z.string().trim().max(80),
       residence: z.string().trim().max(80),
     })

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { UserRoleMenu } from "@/features/admin/user-role-menu";
+import { UserDetailsForm } from "@/features/admin/user-details-form";
 import { UserFiles } from "@/features/consultations/user-files";
 import { requireStaff } from "@/lib/auth/session";
 import { getLocale, getWorkspaceText } from "@/lib/i18n/server";
@@ -65,6 +66,15 @@ export default async function UserRecord({ params }: { params: Promise<{ id: str
           <UserRoleMenu id={id} role={userRole} />
         </div>
       </header>
+      <UserDetailsForm
+        id={id}
+        firstName={details?.first_name || ""}
+        lastName={details?.last_name || ""}
+        email={user.email || ""}
+        phone={details?.phone || ""}
+        nationality={details?.nationality || ""}
+        residence={details?.residence || ""}
+      />
       <div className="user-record-grid">
         {groups.map(({ title, facts }) => (
           <section className="workspace-panel" key={title}>

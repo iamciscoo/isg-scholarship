@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneNumber } from "./phone";
 const short = z.string().trim().max(160);
 const required = short.min(1, "This field is required.");
 const email = z.union([z.email().max(254), z.literal("")]);
@@ -12,7 +13,7 @@ export const fullApplicationSchema = z
     middleName: short.default(""),
     lastName: required,
     email: applicationEmail,
-    phone: required,
+    phone: phoneNumber(),
     studyInterest: required,
     programme: required,
     poBox: short.default(""),
@@ -29,7 +30,7 @@ export const fullApplicationSchema = z
     guardianMiddleName: short.default(""),
     guardianLastName: required,
     guardianDob: z.union([z.iso.date(), z.literal("")]).default(""),
-    guardianPhone: required,
+    guardianPhone: phoneNumber(),
     guardianEmail: email.default(""),
     guardianRelation: required,
     guardianPermission: z

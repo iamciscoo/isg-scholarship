@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { Text, useWorkspaceText } from "@/lib/i18n/workspace-text";
 import { saveProfile } from "./actions";
 import { CountrySelect } from "./country-select";
+import { phoneExample } from "@/lib/validation/phone";
 type Profile = {
   first_name: string;
   last_name: string;
@@ -45,6 +46,9 @@ export function ProfileForm({ profile, email }: { profile: Profile; email: strin
                 defaultValue={field.value}
                 required={field.name.endsWith("name") || field.name === "phone"}
                 maxLength={field.name === "phone" ? 25 : 80}
+                {...(field.name === "phone"
+                  ? { inputMode: "tel" as const, placeholder: phoneExample }
+                  : {})}
               />
             )}
           </div>

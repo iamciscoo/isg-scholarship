@@ -67,7 +67,11 @@ it("fits a typical application and declaration on one branded A4 page", async ()
 it("adds continuation pages when long field values exceed one page", async () => {
   const data = { ...record.data };
   for (const { key, type, options } of applicationFields.flatMap((section) => section.fields)) {
-    if (key !== "maritalStatus" && !options && !["number", "date", "email"].includes(type || "")) {
+    if (
+      key !== "maritalStatus" &&
+      !options &&
+      !["number", "date", "email", "tel"].includes(type || "")
+    ) {
       data[key] = "W".repeat(160);
     }
   }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneNumber } from "./phone";
 const text = (max = 100) => z.string().trim().min(1, "This field is required.").max(max);
 export const studyLevels = ["Undergraduate", "Master's", "PhD / Research"] as const;
 export const qualifications = [
@@ -20,12 +21,7 @@ export const assessmentSchema = z
     firstName: text(80),
     lastName: text(80),
     email: z.email("Enter a valid email address.").trim().toLowerCase().max(254),
-    phone: z
-      .string()
-      .trim()
-      .min(7, "Include your country code and phone number.")
-      .max(25)
-      .regex(/^\+?[\d\s()-]+$/, "Enter a valid phone number."),
+    phone: phoneNumber(),
     nationality: text(80),
     residence: text(80),
     qualification: z.enum(qualifications, { error: "Choose your highest completed qualification." }),

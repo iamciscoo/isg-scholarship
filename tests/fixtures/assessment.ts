@@ -3,7 +3,7 @@ export const assessment: AssessmentInput = {
   firstName: "Test",
   lastName: "Applicant",
   email: "test@example.invalid",
-  phone: "+255 700 000 000",
+  phone: "+255712000000",
   nationality: "Tanzanian",
   residence: "Tanzania",
   qualification: "Bachelor's degree",
