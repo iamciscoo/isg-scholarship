@@ -72,13 +72,6 @@ export default async function Notifications({
       <h1>
         <Text>{"Keep your students informed."}</Text>
       </h1>
-      <p>
-        <Text>
-          {
-            "Publish account updates to one person or to all active accounts. Every publication is recorded in the activity log."
-          }
-        </Text>
-      </p>
       <div className="notification-admin-grid">
         <section className="workspace-panel">
           <h2>

@@ -84,7 +84,7 @@ export function NotificationComposer({
           required
           minLength={5}
           maxLength={2000}
-          rows={9}
+          rows={5}
           value={body}
           onChange={(event) => setBody(event.target.value)}
           aria-describedby={needsDetails ? "notification-template-hint" : undefined}
