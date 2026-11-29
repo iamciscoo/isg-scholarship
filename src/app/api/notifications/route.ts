@@ -13,6 +13,25 @@ export async function GET() {
   return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
 }
 
+export async function DELETE(request: Request) {
+  if (!sameOrigin(request.headers.get("origin"), request.headers))
+    return NextResponse.json({ error: "Access denied" }, { status: 403 });
+  if (!authConfigured()) return NextResponse.json({ error: "Unavailable" }, { status: 503 });
+  const input = z
+    .object({ id: z.uuid() })
+    .strict()
+    .safeParse(await request.json().catch(() => null));
+  if (!input.success) return NextResponse.json({ error: "Invalid notification" }, { status: 400 });
+  const db = await createClient();
+  const { error } = await db.rpc("delete_account_notification", { p_id: input.data.id });
+  if (error)
+    return NextResponse.json(
+      { error: "Unable to delete the notification" },
+      { status: error.code === "42501" || error.message === "Access denied" ? 401 : 503 },
+    );
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function PATCH(request: Request) {
   if (!sameOrigin(request.headers.get("origin"), request.headers))
     return NextResponse.json({ error: "Access denied" }, { status: 403 });

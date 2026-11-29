@@ -207,6 +207,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.notification-list li button.notification-delete {
+  margin-inline-start: auto;
+  padding: 8px;
+  min-height: 32px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.notification-list li button.notification-delete:hover {
+  color: #b42318;
+}
 .whatsapp-floater {
   position: fixed;
   bottom: 24px;

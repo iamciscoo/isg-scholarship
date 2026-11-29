@@ -5,7 +5,7 @@ import { notificationCopy } from "@/features/notifications/notification-copy";
 import { Text } from "@/lib/i18n/workspace-text";
 
 import * as Popover from "@radix-ui/react-popover";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useLocale } from "@/lib/i18n/provider";
@@ -17,7 +17,7 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
     m: { ui: t },
   } = useLocale();
   const [open, setOpen] = useState(false);
-  const { inbox, error, pending, refresh, read } = useInbox(signedIn);
+  const { inbox, error, pending, refresh, read, remove } = useInbox(signedIn);
   const receiptTasks = inbox?.receiptTasks || [];
   const count = (inbox?.unread || 0) + (inbox?.receiptTaskCount || 0);
   return (
@@ -123,6 +123,14 @@ export function NotificationBell({ signedIn }: { signedIn: boolean }) {
                           {t.markRead}
                         </button>
                       )}
+                      <button
+                        className="notification-delete"
+                        onClick={() => void remove(n.id)}
+                        aria-label={translate("Delete notification")}
+                        title={translate("Delete notification")}
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
                   </li>
                 ))}

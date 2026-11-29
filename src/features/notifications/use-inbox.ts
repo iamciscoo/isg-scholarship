@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Inbox } from "./types";
-import { markInboxRead } from "./inbox-client";
+import { deleteInboxItem, markInboxRead } from "./inbox-client";
 
 export function useInbox(signedIn: boolean) {
   const [inbox, setInbox] = useState<Inbox | null>(null);
@@ -105,5 +105,25 @@ export function useInbox(signedIn: boolean) {
     }
     return ok;
   };
-  return { inbox: signedIn ? inbox : null, error, pending, refresh, read };
+  const remove = async (id: string) => {
+    setInbox(
+      (current) =>
+        current && {
+          ...current,
+          unread: Math.max(
+            0,
+            current.unread - (current.items.some((item) => item.id === id && !item.is_read) ? 1 : 0),
+          ),
+          items: current.items.filter((item) => item.id !== id),
+        },
+    );
+    const ok = await deleteInboxItem(id);
+    if (!ok) {
+      setError(true);
+      loadedAt.current = 0;
+      await refresh(true);
+    }
+    return ok;
+  };
+  return { inbox: signedIn ? inbox : null, error, pending, refresh, read, remove };
 }
