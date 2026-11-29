@@ -10,6 +10,7 @@ import { caseFileLimit, caseFileSizeError, caseUploadKinds } from "@/lib/validat
 import { wakeNotifications } from "@/server/services/notification-delivery";
 import { storageBody } from "@/server/services/storage-body";
 import { stagedPdfPath, stagedPdfStorage } from "@/server/services/case-pdf-staging";
+import { isPassportCategory, passportRequirements, passportUploadsOpen } from "@/lib/validation/passport-assistance";
 import {
   applicationDocumentCategories,
   type ApplicationDocumentCategory,
@@ -87,8 +88,18 @@ export async function POST(request: Request) {
     )
       throw Error("Choose a valid file and category.");
     const kind = kindInput.data;
+    const passportCategory = isPassportCategory(category.data) ? category.data : null;
+    if ((kind === "support") !== Boolean(passportCategory)) throw Error("Choose a valid file and category.");
     const owner = applicant.data || user.id;
     const staffUpload = applicant.data !== null;
+    if (passportCategory) {
+      if (staffUpload) return Response.json({ error: "You cannot upload for this applicant." }, { status: 403 });
+      const { data: passport, error } = await db.from("passport_assistance_requests")
+        .select("status").eq("user_id", user.id).maybeSingle();
+      if (error || !passport || !passportUploadsOpen(passport.status))
+        return Response.json({ error: "Passport uploads are closed." }, { status: 403 });
+      if (passportCategory === "passport_photo" && (preparing || pdfId.data)) throw Error("Choose an image for the passport-size photo.");
+    }
     if (staffUpload) {
       const { data: role } = await db.from("user_roles").select("role").eq("user_id", user.id).single();
       const permitted =
@@ -152,6 +163,8 @@ export async function POST(request: Request) {
     }
     if (!(file instanceof File)) throw Error("Choose a valid file to upload.");
     const validated = await validateCaseFile(file, true);
+    if (passportCategory === "passport_photo" && validated.mime !== "image/webp")
+      throw Error("Choose an image for the passport-size photo.");
     const id = pdfId.data || randomUUID();
     const path = `${owner}/${id}.${validated.extension}`;
     const upload = await admin.storage
@@ -163,6 +176,24 @@ export async function POST(request: Request) {
         status: "statusCode" in upload.error ? upload.error.statusCode : null,
       });
       throw Error("Private storage is unavailable. Please try again.");
+    }
+    if (passportCategory) {
+      const registered = await admin.rpc("register_passport_file", {
+        p_user: owner, p_id: id, p_category: passportCategory, p_path: path,
+        p_mime: validated.mime, p_bytes: validated.data.length,
+        p_hash: createHash("sha256").update(validated.data).digest("hex"),
+        p_name: `${passportRequirements[passportCategory].label}.${validated.extension}`,
+      });
+      if (registered.error) {
+        if (/^(22|23|42|P0)/.test(registered.error.code)) await admin.storage.from("case-files").remove([path]);
+        console.error("passport_file_registration_failed", { code: registered.error.code });
+        throw Error("The file could not be attached. Please refresh and try again.");
+      }
+      if (registered.data) {
+        const removed = await admin.storage.from("case-files").remove([registered.data]);
+        if (removed.error) console.error("passport_previous_file_cleanup_failed");
+      }
+      return Response.json({ id }, { status: 201 });
     }
     const label =
       applicationDocumentCategories[category.data as ApplicationDocumentCategory] ||

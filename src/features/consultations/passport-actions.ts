@@ -1,0 +1,42 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireStaff, requireUser } from "@/lib/auth/session";
+import type { ActionState } from "@/components/forms/action-form";
+
+const page = "/dashboard/consultations";
+
+export async function startPassportAssistance(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { db, role } = await requireUser();
+  if (role !== "applicant" || fd.get("consent") !== "on")
+    return { error: "Confirm that ISG can review your passport documents." };
+  const { error } = await db.rpc("start_passport_assistance");
+  if (error) return { error: "Passport assistance could not be started. Please try again." };
+  revalidatePath(page);
+  return { message: "Passport assistance started." };
+}
+
+export async function submitPassportAssistance(): Promise<ActionState> {
+  const { db, role } = await requireUser();
+  if (role !== "applicant") return { error: "Passport assistance is unavailable." };
+  const { error } = await db.rpc("submit_passport_assistance");
+  if (error?.message === "Passport files missing") return { error: "Upload all four files before submitting." };
+  if (error) return { error: "The passport assistance request could not be submitted. Please try again." };
+  revalidatePath(page);
+  return { message: "Passport assistance submitted." };
+}
+
+export async function reviewPassportAssistance(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { db } = await requireStaff(true);
+  const data = z.object({ user: z.uuid(), approve: z.enum(["yes", "no"]), note: z.string().trim().max(1000) })
+    .safeParse({ user: fd.get("user"), approve: fd.get("approve"), note: fd.get("note") });
+  if (!data.success) return { error: "Check the passport review details." };
+  const { user, approve, note } = data.data;
+  if (approve === "no" && !note) return { error: "Explain what the applicant needs to update." };
+  const { error } = await db.rpc("review_passport_assistance", { p_user: user, p_approve: approve === "yes", p_note: note });
+  if (error) return { error: "The passport review could not be saved. Refresh and try again." };
+  revalidatePath(`/admin/cases/${user}`);
+  revalidatePath(page);
+  return { message: "Passport assistance review saved." };
+}

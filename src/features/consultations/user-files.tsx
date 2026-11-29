@@ -1,17 +1,19 @@
 import { Text } from "@/lib/i18n/workspace-text";
 import { createClient } from "@/lib/supabase/server";
 import { applicationDocumentCategories } from "@/lib/validation/application-review";
+import { isPassportCategory } from "@/lib/validation/passport-assistance";
 import { FileLinks } from "./file-links";
 
 export async function UserFiles({ user }: { user: string }) {
   const db = await createClient();
-  const { data: files, error } = await db
+  const { data, error } = await db
     .from("case_files")
     .select("id,kind,category,original_name,mime,application_id,created_at")
     .eq("user_id", user)
     .order("created_at", { ascending: false })
     .order("id");
   if (error) throw Error("Applicant files unavailable");
+  const files = data?.filter((file) => file.kind !== "support" || !isPassportCategory(file.category));
   if (!files?.length) return null;
   return (
     <section className="workspace-panel">

@@ -1,4 +1,4 @@
-import { notificationTemplates, notificationTopics, type NotificationTopic } from "./templates";
+import { notificationTemplates, notificationTopics, type NotificationTopic, type SavedNotificationTemplate } from "./templates";
 
 const automaticTitles = {
   payments: [
@@ -22,6 +22,9 @@ const automaticTitles = {
     "Consultation completed",
     "WhatsApp consultation requested",
     "WhatsApp consultation request cancelled",
+    "Passport assistance submitted",
+    "Passport assistance reviewed",
+    "Passport assistance update needed",
   ],
   advisors: ["Advisor assigned", "Your advisor replied", "New advisor enquiry"],
   applications: [
@@ -52,12 +55,13 @@ export function isNotificationTopic(value: unknown): value is NotificationTopic 
   return typeof value === "string" && Object.hasOwn(notificationTopics, value);
 }
 
-export function notificationTopic(title: string): NotificationTopic {
-  return topicByTitle.get(title) ?? "other";
+export function notificationTopic(title: string, saved: SavedNotificationTemplate[] = []): NotificationTopic {
+  return topicByTitle.get(title) ?? saved.find((template) => template.title === title)?.topic ?? "other";
 }
 
-export function notificationTitles(topic: NotificationTopic) {
-  return [...topicByTitle].filter(([, itemTopic]) => itemTopic === topic).map(([title]) => title);
+export function notificationTitles(topic: NotificationTopic, saved: SavedNotificationTemplate[] = []) {
+  const titles = [...topicByTitle].filter(([, itemTopic]) => itemTopic === topic).map(([title]) => title);
+  return [...new Set([...titles, ...saved.filter((template) => template.topic === topic).map(({ title }) => title)])];
 }
 
 export const categorizedNotificationTitles = [...topicByTitle.keys()];

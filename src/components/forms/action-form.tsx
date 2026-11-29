@@ -11,11 +11,13 @@ export function ActionForm({
   label = "Save",
   className = "form-stack",
   decisions,
+  trackChanges = true,
 }: {
   action: (state: ActionState, data: FormData) => Promise<ActionState>;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   label?: string;
   className?: string;
+  trackChanges?: boolean;
   decisions?: {
     name: string;
     primary: { label: string; value: string };
@@ -31,16 +33,14 @@ export function ActionForm({
     state,
     pending,
     label,
-    enabled: !decisions && !/^(Delete|Remove|Reject|Approve|Verify)/.test(label),
+    enabled: trackChanges && !decisions && !/^(Delete|Remove|Reject|Approve|Verify)/.test(label),
   });
   useEffect(() => {
     if (state.message || state.error) formRef.current?.scrollIntoView({ block: "center" });
   }, [state, formRef]);
   return (
     <form ref={formRef} action={submit} className={className} aria-busy={pending}>
-      <fieldset disabled={pending} className="action-fields" key={revision}>
-        {children}
-      </fieldset>
+      {children && <fieldset disabled={pending} className="action-fields" key={revision}>{children}</fieldset>}
       {state.error && (
         <p role="alert" className="field-error">
           {t(state.error)}

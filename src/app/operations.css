@@ -170,6 +170,15 @@
 .case-file-list p {
   flex-basis: 100%;
 }
+.passport-assistance .case-file-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  margin-bottom: 16px;
+}
+.passport-assistance .case-file-list li {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
 .operation-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -11,8 +11,9 @@ export async function savePaymentInstructions(_: ActionState, fd: FormData): Pro
     return {
       error: "Enter clear payment instructions, including the bank/network, account name and reference.",
     };
-  const rpc =
-    fd.get("type") === "package" ? "save_package_payment_instructions" : "save_payment_instructions";
+  const type = fd.get("type");
+  const rpc = type === "passport" ? "save_passport_payment_instructions"
+    : type === "package" ? "save_package_payment_instructions" : "save_payment_instructions";
   const { error } = await db.rpc(rpc, { p_instructions: value.data });
   if (error) return { error: "Payment instructions could not be saved." };
   revalidatePath("/dashboard/consultations");

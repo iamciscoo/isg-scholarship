@@ -12,11 +12,12 @@ export default async function Settings() {
   const translate = await getWorkspaceText();
   const [settings, accounts] = await Promise.all([db.rpc("admin_alert_settings"), db.rpc("staff_accounts")]);
   if (settings.error || accounts.error) throw new Error("Settings unavailable");
-  const [instructions, packageInstructions] = await Promise.all([
+  const [instructions, packageInstructions, passportInstructions] = await Promise.all([
     db.rpc("consultation_payment_instructions"),
     db.rpc("package_payment_instructions"),
+    db.rpc("passport_payment_instructions"),
   ]);
-  if (instructions.error || packageInstructions.error) throw Error("Payment instructions unavailable");
+  if (instructions.error || packageInstructions.error || passportInstructions.error) throw Error("Payment instructions unavailable");
   return (
     <Workspace role={role} email={user.email || ""} active="settings">
       <h1>
@@ -68,6 +69,17 @@ export default async function Settings() {
               maxLength={5000}
               required
             />
+          </label>
+        </ActionForm>
+      </section>
+      <section className="workspace-panel">
+        <h2><Text>Passport assistance payment instructions</Text></h2>
+        <p><Text>Enter the verified payment details and reference applicants should use for the TZS 300,000 ISG passport assistance fee.</Text></p>
+        <ActionForm action={savePaymentInstructions} label="Save passport payment instructions">
+          <input type="hidden" name="type" value="passport" />
+          <label>
+            <Text>Instructions</Text>
+            <textarea name="instructions" defaultValue={passportInstructions.data || ""} minLength={10} maxLength={5000} required />
           </label>
         </ActionForm>
       </section>

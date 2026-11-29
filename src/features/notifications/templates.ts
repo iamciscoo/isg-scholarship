@@ -12,7 +12,7 @@ export const notificationTopics = {
 
 export type NotificationTopic = keyof typeof notificationTopics;
 
-type Template = {
+export type NotificationTemplate = {
   id: string;
   topic: NotificationTopic;
   title: string;
@@ -20,12 +20,14 @@ type Template = {
   link?: string;
 };
 
+export type SavedNotificationTemplate = Omit<NotificationTemplate, "link">;
+
 const consultations = "/dashboard/consultations";
 const applications = "/dashboard/applications";
 const application = "/dashboard/application";
 const whatsappCall = "For WhatsApp calls, your advisor will use the number saved in your ISG profile. Please check that it includes your country code (for example, +255 for Tanzania).";
 
-export const notificationTemplates: readonly Template[] = [
+export const notificationTemplates: readonly NotificationTemplate[] = [
   {
     id: "consultation-receipt",
     topic: "payments",
@@ -82,6 +84,13 @@ export const notificationTemplates: readonly Template[] = [
     link: consultations,
   },
   {
+    id: "consultation-completed",
+    topic: "consultations",
+    title: "Consultation completed",
+    body: "Thank you for meeting with us. Your ISG consultation is complete. We appreciate the opportunity to discuss your study goals and are happy to help if you have questions about the next steps we discussed.",
+    link: consultations,
+  },
+  {
     id: "documents-needed",
     topic: "documents",
     title: "Documents needed for your application",
@@ -108,6 +117,13 @@ export const notificationTemplates: readonly Template[] = [
     title: "Your application is under review",
     body: "Thank you for submitting your application. Our team is reviewing it and will contact you if we need any further information. You can follow its progress in your ISG account whenever it’s convenient.",
     link: application,
+  },
+  {
+    id: "application-completed",
+    topic: "applications",
+    title: "Application completed",
+    body: "Thank you for completing your application with ISG. You can find your latest application status under Applications in your ISG account. We’ll be in touch if there’s a further step for you to take.",
+    link: applications,
   },
   {
     id: "application-deadline",
@@ -138,6 +154,14 @@ export function notificationDraft(id: string) {
     `If you have any questions, you’re welcome to message the ISG team on WhatsApp at ${site.whatsappNumber}.`,
     "Kind regards,\nInternational Scholarship Gateway",
   ].join("\n\n");
+}
+
+export function availableNotificationTemplates(saved: SavedNotificationTemplate[]) {
+  const defaults = notificationTemplates.map((template) => ({
+    ...template,
+    body: saved.find(({ id }) => id === template.id)?.body ?? notificationDraft(template.id),
+  }));
+  return [...defaults, ...saved.filter(({ id }) => !notificationTemplate(id))];
 }
 
 export function hasTemplatePlaceholders(body: string) {

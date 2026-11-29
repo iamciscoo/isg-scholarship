@@ -78,6 +78,7 @@ try {
     "tests/integration/managed-programmes.sql",
     "tests/integration/workflow-delivery.sql",
     "tests/integration/admin-notification-email.sql",
+    "tests/integration/passport-assistance.sql",
     "scripts/reset-consultations-and-packages.sql",
     "tests/integration/consultation-reset.sql",
   ];

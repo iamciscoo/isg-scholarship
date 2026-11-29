@@ -19,12 +19,12 @@ set local role service_role;
 select public.submit_my_consultation((select data||'{"email":"registration@example.invalid"}'::jsonb from public.test_payload),
  gen_random_uuid(),'workflow-delivery','00000000-0000-4000-8000-000000000904','');
 reset role;
-update public.leads set stage='under_review' where assessment_id in
+update public.leads set stage='more_information' where assessment_id in
  (select id from public.eligibility_assessments where applicant_id='00000000-0000-4000-8000-000000000904');
-update public.leads set stage='under_review' where assessment_id in
+update public.leads set stage='more_information' where assessment_id in
  (select id from public.eligibility_assessments where applicant_id='00000000-0000-4000-8000-000000000904');
 select public.test_assert((
- select count(*)=1 and bool_and(payload->>'status'='Under review' and payload->>'path'='/dashboard/consultations')
+ select count(*)=1 and bool_and(payload->>'status'='Needs information' and payload->>'path'='/dashboard/consultations')
  from private.notification_outbox where event='consultation_stage_update' and recipient='registration@example.invalid'
 ),'changing the consultation status queues one applicant email');
 update private.notification_outbox set last_error='resend_http_403'

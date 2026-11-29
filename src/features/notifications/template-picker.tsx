@@ -4,14 +4,10 @@ import { FileText } from "lucide-react";
 import { useId } from "react";
 import { useWorkspaceText } from "@/lib/i18n/workspace-text";
 import { NotificationPicker, NotificationPickerChoice } from "./notification-picker";
-import { notificationTemplate, notificationTemplates, notificationTopics } from "./templates";
+import { notificationTopics, type NotificationTemplate } from "./templates";
 
-const groups = Object.entries(notificationTopics).flatMap(([topic, label]) => {
-  const templates = notificationTemplates.filter((template) => template.topic === topic);
-  return templates.length ? [{ topic, label, templates }] : [];
-});
-
-export function TemplatePicker({ selected, disabled, onSelect }: {
+export function TemplatePicker({ templates, selected, disabled, onSelect }: {
+  templates: readonly NotificationTemplate[];
   selected: string;
   disabled: boolean;
   onSelect: (choice: string) => void;
@@ -19,7 +15,7 @@ export function TemplatePicker({ selected, disabled, onSelect }: {
   const t = useWorkspaceText();
   const id = useId();
   const custom = t("Custom message");
-  const value = selected === "custom" ? custom : notificationTemplate(selected)?.title || t("Choose a template");
+  const value = selected === "custom" ? custom : templates.find(({ id }) => id === selected)?.title || t("Choose a template");
 
   return (
     <>
@@ -35,9 +31,10 @@ export function TemplatePicker({ selected, disabled, onSelect }: {
         {(search, choose) => {
           const term = search.toLowerCase();
           const showCustom = custom.toLowerCase().includes(term);
-          const matches = groups.flatMap(({ topic, label, templates }) => {
+          const matches = Object.entries(notificationTopics).flatMap(([topic, label]) => {
             const category = t(label);
-            const choices = templates.filter(({ title }) => `${title} ${category}`.toLowerCase().includes(term));
+            const choices = templates.filter((template) => template.topic === topic &&
+              `${template.title} ${category}`.toLowerCase().includes(term));
             return choices.length ? [{ topic, category, choices }] : [];
           });
           return (

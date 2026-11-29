@@ -13,6 +13,7 @@ import { packageStatus } from "@/features/applicants/package-status";
 import { receiptLabels } from "./progress";
 import { FileUpload } from "./file-upload";
 import { UserFiles } from "./user-files";
+import { PassportAssistance } from "./passport-assistance";
 
 export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
   const { db, user, role } = await requireStaff(admin);
@@ -127,6 +128,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           )}
         </section>
       )}
+      {admin && <PassportAssistance user={id} admin />}
       <UserFiles user={id} />
     </Workspace>
   );

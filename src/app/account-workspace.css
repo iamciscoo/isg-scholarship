@@ -189,6 +189,16 @@
   margin-top: -8px;
   color: var(--muted);
 }
+.form-stack .notification-message-textarea {
+  field-sizing: content;
+  overflow-y: hidden;
+  resize: none;
+}
+.notification-template-save {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
 .notification-character-count {
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;

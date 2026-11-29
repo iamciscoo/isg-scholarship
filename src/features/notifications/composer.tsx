@@ -1,32 +1,61 @@
 "use client";
 import { Text, useWorkspaceText } from "@/lib/i18n/workspace-text";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { publishNotification } from "./actions";
-import { hasTemplatePlaceholders, notificationDraft, notificationTemplate } from "./templates";
+import { availableNotificationTemplates, hasTemplatePlaceholders, notificationTopics, type NotificationTopic, type SavedNotificationTemplate } from "./templates";
+import { saveNotificationTemplate } from "./template-actions";
+import { MessageTextarea } from "./message-textarea";
 import { TemplatePicker } from "./template-picker";
 import { RecipientPicker } from "./recipient-picker";
 export function NotificationComposer({
   recipients,
+  saved,
   requestId,
 }: {
   recipients: { id: string; name: string }[];
+  saved: SavedNotificationTemplate[];
   requestId: string;
 }) {
   const translate = useWorkspaceText();
+  const topicId = useId();
   const [state, action, pending] = useActionState(publishNotification, {});
   const [request] = useState(requestId);
   const [audience, setAudience] = useState("single");
   const [recipient, setRecipient] = useState("");
   const [titleChoice, setTitleChoice] = useState("");
   const [customTitle, setCustomTitle] = useState("");
+  const [topic, setTopic] = useState<NotificationTopic>("other");
   const [body, setBody] = useState("");
-  const locked = pending || Boolean(state.message);
-  const needsDetails = Boolean(notificationTemplate(titleChoice)) && hasTemplatePlaceholders(body);
+  const [saving, startSave] = useTransition();
+  const [saveState, setSaveState] = useState<{ error?: string; message?: string }>({});
+  const templates = availableNotificationTemplates(saved);
+  const selected = templates.find(({ id }) => id === titleChoice);
+  const custom = titleChoice === "custom";
+  const locked = pending || saving || Boolean(state.message);
+  const needsDetails = Boolean(selected) && hasTemplatePlaceholders(body);
+  const canSave = body.trim().length >= 5 && (custom ? customTitle.trim().length >= 3 : body !== selected?.body);
+
+  function saveTemplate() {
+    startSave(async () => {
+      setSaveState({});
+      try {
+        const result = await saveNotificationTemplate({ id: titleChoice, title: customTitle, topic, body });
+        if (result.error) setSaveState({ error: result.error });
+        if (result.id) {
+          setTitleChoice(result.id);
+          setBody(body.trim());
+          setSaveState({ message: "Template saved." });
+        }
+      } catch {
+        setSaveState({ error: "The template could not be saved. Please try again." });
+      }
+    });
+  }
   return (
-    <form action={action} className="form-stack" aria-busy={pending}>
+    <form action={action} className="form-stack" aria-busy={pending || saving}>
       <input type="hidden" name="request" value={request} />
       <label>
         <Text>{"Audience"}</Text>
@@ -58,12 +87,13 @@ export function NotificationComposer({
       ) : (
         <RecipientPicker recipients={recipients} selected={recipient} onSelect={setRecipient} disabled={locked} />
       )}
-      <TemplatePicker selected={titleChoice} disabled={locked} onSelect={(choice) => {
+      <TemplatePicker templates={templates} selected={titleChoice} disabled={locked} onSelect={(choice) => {
         if (choice === titleChoice) return;
         setTitleChoice(choice);
-        setBody(notificationDraft(choice));
+        setSaveState({});
+        if (choice !== "custom") setBody(templates.find(({ id }) => id === choice)?.body ?? "");
       }} />
-      {titleChoice === "custom" && (
+      {custom && (
         <label>
           <Text>{"Custom title"}</Text>
           <input
@@ -79,12 +109,11 @@ export function NotificationComposer({
       )}
       <label>
         <Text>{"Message"}</Text>
-        <textarea
+        <MessageTextarea
           name="body"
           required
           minLength={5}
           maxLength={2000}
-          rows={5}
           value={body}
           onChange={(event) => setBody(event.target.value)}
           aria-describedby={needsDetails ? "notification-template-hint" : undefined}
@@ -97,6 +126,26 @@ export function NotificationComposer({
         )}
         <small className="notification-character-count" aria-hidden>{body.length}/2000</small>
       </div>
+      {(selected || custom) && (
+        <div className="notification-template-save">
+          {custom && (
+            <div className="field">
+              <label htmlFor={topicId}><Text>{"Template category"}</Text></label>
+              <select id={topicId} value={topic} onChange={(event) => setTopic(event.target.value as NotificationTopic)} disabled={locked}>
+                {Object.entries(notificationTopics).map(([value, title]) => (
+                  <option value={value} key={value}>{translate(title)}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <Button type="button" variant="outline" size="sm" onClick={saveTemplate} disabled={locked || !canSave}>
+            {translate(saving ? "Saving" : custom ? "Save as new template" : "Save template changes")}
+          </Button>
+          {canSave && <p className="field-help"><Text>Saved templates are shared by admins. Remove applicant-specific details before saving.</Text></p>}
+          {saveState.error && <p role="alert" className="field-error">{translate(saveState.error)}</p>}
+          {saveState.message && <p role="status" className="form-message">{translate(saveState.message)}</p>}
+        </div>
+      )}
       <div className="notification-email-option">
         <label className="checkbox-field">
           <input

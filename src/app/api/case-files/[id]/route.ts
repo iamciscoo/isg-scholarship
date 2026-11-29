@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { authConfigured } from "@/lib/supabase/config";
 import { caseFileLimit } from "@/lib/validation/case-file";
+import { isPassportCategory } from "@/lib/validation/passport-assistance";
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!authConfigured()) return new Response(null, { status: 503 });
@@ -14,10 +15,11 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   if (!user) return new Response(null, { status: 401 });
   const { data: file } = await db
     .from("case_files")
-    .select("storage_path,user_id,kind")
+    .select("storage_path,user_id,kind,category")
     .eq("id", id)
     .maybeSingle();
   if (!file) return new Response(null, { status: 404 });
+  if (file.kind === "support" && isPassportCategory(file.category)) return new Response(null, { status: 409 });
   const { data: role } = await db.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
   const staff = role?.role === "admin" || role?.role === "advisor";
   if (!staff) {

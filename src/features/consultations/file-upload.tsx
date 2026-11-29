@@ -35,6 +35,7 @@ async function shrink(file: File) {
 const labels: Record<CaseUploadKind, string> = {
   receipt: "Private payment receipt",
   document: "Document",
+  support: "Supporting document",
 };
 
 type UploadTarget = { kind: CaseUploadKind; category: string; application?: string; applicant?: string };
@@ -82,6 +83,8 @@ export function FileUpload({
   applicant,
   multiple = false,
   label = labels[kind],
+  imageOnly = false,
+  replacement = false,
 }: {
   kind: CaseUploadKind;
   category?: string;
@@ -89,6 +92,8 @@ export function FileUpload({
   applicant?: string;
   multiple?: boolean;
   label?: string;
+  imageOnly?: boolean;
+  replacement?: boolean;
 }) {
   const translate = useWorkspaceText();
   const router = useRouter();
@@ -161,17 +166,16 @@ export function FileUpload({
         router.refresh();
       }}
     >
-      <span className="field-label">
-        <Text>{label}</Text>
-      </span>
+      {kind !== "support" && <span className="field-label"><Text>{label}</Text></span>}
       <label className="file-picker">
         <input
           className="file-picker-input"
           ref={ref}
           name="file"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pdf"
+          accept={`image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif${imageOnly ? "" : ",application/pdf,.pdf"}`}
           multiple={canSelectMultiple}
+          aria-label={kind === "support" ? translate(label) : undefined}
           aria-describedby={detailsId}
           disabled={pending}
           onChange={(event) => {
@@ -188,7 +192,7 @@ export function FileUpload({
         </span>
       </label>
       <p id={detailsId} className="field-help">
-        <Text>{"PDFs up to 5 MB. Images up to 4 MB after compression."}</Text>
+        <Text>{imageOnly ? "Images up to 4 MB after compression." : "PDFs up to 5 MB. Images up to 4 MB after compression."}</Text>
       </p>
       {errors.length > 0 && (
         <div role="alert" className="field-error break-words">
@@ -206,6 +210,8 @@ export function FileUpload({
           </>
         ) : retry.length ? (
           translate("Retry upload")
+        ) : replacement ? (
+          translate("Replace file")
         ) : kind === "receipt" ? (
           translate("Upload receipt")
         ) : canSelectMultiple ? (

@@ -24,7 +24,13 @@ export async function publishNotification(
   const invalid = { error: "Check the title, message and recipient." };
   if (!parsed.success) return invalid;
   const p = parsed.data;
-  const template = notificationTemplate(p.template);
+  const preset = notificationTemplate(p.template);
+  let template = preset;
+  if (!preset && z.uuid().safeParse(p.template).success) {
+    const saved = await db.from("notification_message_templates").select("id,title,topic,body").eq("id", p.template).maybeSingle();
+    if (saved.error) return { error: "The selected template could not be loaded. Please try again." };
+    template = saved.data ?? undefined;
+  }
   const title = p.template === "custom" ? p.title : template?.title;
   if (!title || (p.audience === "single" && !p.recipient)) return invalid;
   if (template && hasTemplatePlaceholders(p.body))

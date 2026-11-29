@@ -15,7 +15,7 @@ import {
   notificationTitles,
   notificationTopic,
 } from "@/features/notifications/history-types";
-import { notificationTopics } from "@/features/notifications/templates";
+import { notificationTopics, type SavedNotificationTemplate } from "@/features/notifications/templates";
 
 const path = "/admin/notifications";
 
@@ -38,6 +38,12 @@ export default async function Notifications({
   const page = Math.min(10000, Math.max(1, Number.parseInt(typeof query.page === "string" ? query.page : "", 10) || 1));
   const size = 6;
   const first = (page - 1) * size;
+  const [people, saved] = await Promise.all([
+    db.rpc("notification_recipients"),
+    db.from("notification_message_templates").select("id,title,topic,body").order("title"),
+  ]);
+  if (people.error || saved.error) throw new Error("Notification workspace unavailable");
+  const templates = (saved.data || []) as SavedNotificationTemplate[];
   const read = db
     .from("account_notifications")
     .select("id,title,body,recipient_id,author_id,created_at", { count: "exact" })
@@ -46,13 +52,14 @@ export default async function Notifications({
     .range(first, first + size - 1);
   if (search) read.ilike("title", `%${search.replace(/[\\%_*]/g, "\\$&")}%`);
   if (topic === "other") {
-    read.not("title", "in", `(${categorizedNotificationTitles.map((title) => JSON.stringify(title)).join(",")})`);
+    const categorized = new Set([...categorizedNotificationTitles, ...templates.filter((item) => item.topic !== "other").map((item) => item.title)]);
+    read.not("title", "in", `(${[...categorized].map((title) => JSON.stringify(title)).join(",")})`);
   } else if (topic) {
-    read.in("title", notificationTitles(topic));
+    read.in("title", notificationTitles(topic, templates));
   }
   if (source === "staff") read.not("author_id", "is", null);
   if (source === "automatic") read.is("author_id", null);
-  const [people, messages] = await Promise.all([db.rpc("notification_recipients"), read]);
+  const messages = await read;
   const totalPages = Math.max(1, Math.ceil((messages.count || 0) / size));
   const filters: Record<string, string> = {
     ...(search ? { q: search } : {}),
@@ -61,7 +68,7 @@ export default async function Notifications({
   };
   const draft: Record<string, string> = composerKey ? { new: composerKey } : {};
   const pageLink = (number: number) => historyLink({ ...filters, ...draft, page: String(number) });
-  if (people.error || messages.error) throw new Error("Notification workspace unavailable");
+  if (messages.error) throw new Error("Notification workspace unavailable");
   const recipients = (people.data as { id: string; name: string }[]).map((person) => ({
     ...person,
     name: person.name || t("Unnamed account"),
@@ -77,7 +84,7 @@ export default async function Notifications({
           <h2>
             <Text>{"New notification"}</Text>
           </h2>
-          <NotificationComposer recipients={recipients} key={composerKey} requestId={randomUUID()} />
+          <NotificationComposer recipients={recipients} saved={templates} key={composerKey} requestId={randomUUID()} />
         </section>
         <section className="workspace-panel">
           <h2>
@@ -129,7 +136,7 @@ export default async function Notifications({
                   <h3>{n.title}</h3>
                   <p>{n.body}</p>
                   <small className="notification-history-type">
-                    {t(notificationTopics[notificationTopic(n.title)])} · {t(notificationSources[n.author_id ? "staff" : "automatic"])}
+                    {t(notificationTopics[notificationTopic(n.title, templates)])} · {t(notificationSources[n.author_id ? "staff" : "automatic"])}
                   </small>
                   <small>
                     {n.recipient_id

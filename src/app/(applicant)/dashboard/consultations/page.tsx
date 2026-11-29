@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
 import { Button } from "@/components/ui/button";
 import { PaymentPanel } from "@/features/consultations/payment-panel";
+import { PassportAssistance } from "@/features/consultations/passport-assistance";
 
 export default async function Consultations() {
   const { db, user, role } = await requireUser();
@@ -70,6 +71,7 @@ export default async function Consultations() {
         </p>
       )}
       {paid && payment}
+      <PassportAssistance user={user.id} />
     </Workspace>
   );
 }
