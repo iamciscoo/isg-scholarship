@@ -1,6 +1,5 @@
 import type { AssessmentInput } from "@/lib/validation/assessment";
 import { qualifications, studyLevels } from "@/lib/validation/assessment";
-import { phoneExample } from "@/lib/validation/phone";
 export const consentFields = [
   {
     name: "processingConsent",
@@ -17,7 +16,6 @@ export type AssessmentField = {
   type?: string;
   options?: readonly string[];
   help?: string;
-  placeholder?: string;
 };
 
 export const steps: AssessmentField[][] = [
@@ -29,7 +27,6 @@ export const steps: AssessmentField[][] = [
       name: "phone",
       label: "Phone / WhatsApp number",
       type: "tel",
-      placeholder: phoneExample,
       help: "Include your country code, e.g. +255 712 345 678.",
     },
     { name: "nationality", label: "Nationality" },

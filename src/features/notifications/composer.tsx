@@ -14,17 +14,19 @@ export function NotificationComposer({
   recipients,
   saved,
   requestId,
+  initialRecipient,
 }: {
   recipients: { id: string; name: string }[];
   saved: SavedNotificationTemplate[];
   requestId: string;
+  initialRecipient?: string;
 }) {
   const translate = useWorkspaceText();
   const topicId = useId();
   const [state, action, pending] = useActionState(publishNotification, {});
   const [request] = useState(requestId);
   const [audience, setAudience] = useState("single");
-  const [recipient, setRecipient] = useState("");
+  const [recipient, setRecipient] = useState(initialRecipient ?? "");
   const [titleChoice, setTitleChoice] = useState("");
   const [customTitle, setCustomTitle] = useState("");
   const [topic, setTopic] = useState<NotificationTopic>("other");

@@ -17,7 +17,7 @@ type Status = keyof typeof filters;
 type Payment = {
   id: string;
   user_id: string;
-  kind: "consultation" | "package";
+  kind: "consultation" | "package" | "passport";
   title: string;
   amount: number;
   applicant: string;
@@ -56,7 +56,7 @@ export default async function Payments({
       </h1>
       <p>
         <Text>
-          {"Track consultation and scholarship package fees from receipt upload through verification."}
+          {"Track consultation, passport assistance and scholarship package fees from receipt upload through verification."}
         </Text>
       </p>
       <form className="filter-bar" action="/admin/payments" method="get">

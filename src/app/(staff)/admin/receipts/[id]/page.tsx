@@ -16,19 +16,24 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   if (!z.uuid().safeParse(id).success) notFound();
   const { data: f, error } = await db
     .from("case_files")
-    .select("id,user_id,application_id,mime,review_status,review_note,study_applications(proposal)")
+    .select("id,user_id,application_id,kind,category,mime,review_status,review_note,study_applications(proposal)")
     .eq("id", id)
-    .eq("kind", "receipt")
+    .in("kind", ["receipt", "support"])
     .maybeSingle();
   if (error) throw Error("Receipt unavailable");
   if (!f) notFound();
   const application = f.study_applications as unknown as { proposal: unknown } | null;
   const pkg = proposalSchema.safeParse(application?.proposal).data;
-  const amount = f.application_id ? pkg?.packageFee : 50000;
+  const passport = f.kind === "support";
+  const amount = passport ? 300000 : f.application_id ? pkg?.packageFee : 50000;
   return (
     <Workspace role={role} email={user.email || ""} active="payments">
       <h1>
-        {f.application_id ? translate("Package payment receipt") : translate("Consultation payment receipt")}
+        {passport
+          ? translate("Passport assistance payment receipt")
+          : f.application_id
+            ? translate("Package payment receipt")
+            : translate("Consultation payment receipt")}
       </h1>
       <div className="page-links">
         <Link className="text-link" href="/admin/payments">

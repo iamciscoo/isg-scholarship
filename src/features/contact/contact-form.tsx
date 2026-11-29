@@ -6,7 +6,6 @@ import { Turnstile } from "@/components/forms/turnstile";
 import { contactSchema } from "./schema";
 import { site } from "@/config/site";
 import { requestId } from "@/lib/request-id";
-import { phoneExample } from "@/lib/validation/phone";
 import { Text } from "@/lib/i18n/workspace-text";
 export function ContactForm({
   enabled,
@@ -108,7 +107,6 @@ export function ContactForm({
           id="contact-whatsapp"
           autoComplete="tel"
           inputMode="tel"
-          placeholder={phoneExample}
           maxLength={20}
         />
       </div>

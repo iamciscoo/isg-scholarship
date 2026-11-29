@@ -213,7 +213,6 @@ export function AssessmentForm({
                     {...form.register(field.name)}
                     type={["email", "tel", "number"].includes(field.type || "") ? field.type : "text"}
                     autoComplete={field.type && !["number"].includes(field.type) ? field.type : "off"}
-                    placeholder={field.placeholder}
                     aria-invalid={!!form.formState.errors[field.name]}
                     aria-describedby={`${field.name}-error`}
                     maxLength={

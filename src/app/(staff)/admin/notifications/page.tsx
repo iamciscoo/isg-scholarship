@@ -1,6 +1,7 @@
 import { Text } from "@/lib/i18n/workspace-text";
 import { getWorkspaceText } from "@/lib/i18n/server";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import Form from "next/form";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
@@ -31,6 +32,9 @@ export default async function Notifications({
 }) {
   const [query, { db, user, role }, t] = await Promise.all([searchParams, requireStaff(true), getWorkspaceText()]);
   const composerKey = typeof query.new === "string" ? query.new : "";
+  const preset = z.uuid().safeParse(typeof query.recipient === "string" ? query.recipient : "").success
+    ? (query.recipient as string)
+    : undefined;
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const topic = isNotificationTopic(query.type) ? query.type : "";
   const source = isNotificationSource(query.source) ? query.source : "";
@@ -84,7 +88,13 @@ export default async function Notifications({
           <h2>
             <Text>{"New notification"}</Text>
           </h2>
-          <NotificationComposer recipients={recipients} saved={templates} key={composerKey} requestId={randomUUID()} />
+          <NotificationComposer
+            recipients={recipients}
+            saved={templates}
+            key={composerKey}
+            requestId={randomUUID()}
+            initialRecipient={preset}
+          />
         </section>
         <section className="workspace-panel">
           <h2>

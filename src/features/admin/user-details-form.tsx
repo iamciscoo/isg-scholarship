@@ -1,7 +1,6 @@
 "use client";
 import { ActionForm } from "@/components/forms/action-form";
 import { Text } from "@/lib/i18n/workspace-text";
-import { phoneExample } from "@/lib/validation/phone";
 import { CountrySelect } from "@/features/applicants/country-select";
 import { saveUserDetails } from "./user-details-actions";
 
@@ -66,7 +65,6 @@ export function UserDetailsForm({
               type="tel"
               inputMode="tel"
               defaultValue={phone}
-              placeholder={phoneExample}
               required
               maxLength={20}
             />

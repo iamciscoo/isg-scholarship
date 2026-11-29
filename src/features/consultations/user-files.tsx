@@ -1,7 +1,7 @@
 import { Text } from "@/lib/i18n/workspace-text";
 import { createClient } from "@/lib/supabase/server";
 import { applicationDocumentCategories } from "@/lib/validation/application-review";
-import { isPassportCategory } from "@/lib/validation/passport-assistance";
+import { isPassportCategory, passportRequirements } from "@/lib/validation/passport-assistance";
 import { FileLinks } from "./file-links";
 
 export async function UserFiles({ user }: { user: string }) {
@@ -13,7 +13,7 @@ export async function UserFiles({ user }: { user: string }) {
     .order("created_at", { ascending: false })
     .order("id");
   if (error) throw Error("Applicant files unavailable");
-  const files = data?.filter((file) => file.kind !== "support" || !isPassportCategory(file.category));
+  const files = data;
   if (!files?.length) return null;
   return (
     <section className="workspace-panel">
@@ -29,9 +29,11 @@ export async function UserFiles({ user }: { user: string }) {
                   ? file.application_id
                     ? "Package receipt"
                     : "Consultation receipt"
-                  : applicationDocumentCategories[
-                      file.category as keyof typeof applicationDocumentCategories
-                    ] || "Document"}
+                  : isPassportCategory(file.category)
+                    ? passportRequirements[file.category].label
+                    : applicationDocumentCategories[
+                        file.category as keyof typeof applicationDocumentCategories
+                      ] || "Document"}
               </Text>
             </span>
             <FileLinks

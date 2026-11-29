@@ -74,6 +74,11 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           <a className="text-link" href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer">
             <Text>{"Contact on WhatsApp"}</Text>
           </a>
+          {admin && (
+            <Link className="text-link" href={`/admin/notifications?recipient=${id}`}>
+              <Text>{"Send notification"}</Text>
+            </Link>
+          )}
         </div>
         {receipt.data?.review_note && <p>{receipt.data.review_note}</p>}
         {admin && ["awaiting_receipt", "rejected"].includes(record.payment_status) && (

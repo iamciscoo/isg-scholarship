@@ -27,11 +27,20 @@ export async function reviewPayment(_: ActionState, fd: FormData): Promise<Actio
     .object({ id: z.uuid(), approve: z.enum(["true", "false"]), note: z.string().trim().max(1000) })
     .safeParse({ id: fd.get("id"), approve: fd.get("approve"), note: fd.get("note") || "" });
   if (!value.success) return { error: "Choose a decision for this receipt." };
-  const { error } = await db.rpc("review_payment_receipt", {
-    p_file: value.data.id,
-    p_approve: value.data.approve === "true",
-    p_feedback: value.data.note,
-  });
+  // Passport receipts live with the support documents but are reviewed like a payment.
+  const { data: file } = await db
+    .from("case_files")
+    .select("kind")
+    .eq("id", value.data.id)
+    .maybeSingle();
+  const { error } = await db.rpc(
+    file?.kind === "support" ? "review_passport_receipt" : "review_payment_receipt",
+    {
+      p_file: value.data.id,
+      p_approve: value.data.approve === "true",
+      p_feedback: value.data.note,
+    },
+  );
   if (error?.message === "Already reviewed")
     return { error: "This receipt has already been reviewed. Refresh to see its current status." };
   if (error?.message === "Receipt unavailable") return { error: "This receipt is no longer available." };
