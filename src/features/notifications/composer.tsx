@@ -17,6 +17,7 @@ export function NotificationComposer({
   const [audience, setAudience] = useState("single");
   const [recipient, setRecipient] = useState("");
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
   const matches = recipients
     .filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
     .slice(0, 6);
@@ -50,7 +51,12 @@ export function NotificationComposer({
           </p>
         </>
       ) : (
-        <div className="field">
+        <div
+          className="field"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+          }}
+        >
           <label htmlFor="recipient-search">
             <Text>{"Recipient"}</Text>
           </label>
@@ -62,24 +68,32 @@ export function NotificationComposer({
             placeholder={translate("Search by name or email")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
             disabled={Boolean(state.message)}
           />
-          <ul className="recipient-picker">
-            {matches.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  className={p.id === recipient ? "selected" : ""}
-                  aria-pressed={p.id === recipient}
-                  onClick={() => setRecipient(p.id)}
-                  disabled={Boolean(state.message)}
-                >
-                  {p.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {!matches.length && (
+          {open && (
+            <ul className="recipient-picker">
+              {matches.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className={p.id === recipient ? "selected" : ""}
+                    aria-pressed={p.id === recipient}
+                    onClick={() => {
+                      setRecipient(p.id);
+                      setSearch(p.name);
+                      setOpen(false);
+                    }}
+                    disabled={Boolean(state.message)}
+                  >
+                    {p.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {open && !matches.length && (
             <small>
               <Text>{"No accounts match your search."}</Text>
             </small>
