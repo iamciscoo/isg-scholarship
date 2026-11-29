@@ -9,6 +9,33 @@ it("directs recipients of staff messages to their private inbox", () => {
   expect(template.html).toContain('alt="International Scholarship Gateway"');
   expect(template.html).toContain("<h1 ");
 });
+it("sends the published title and complete, escaped message in both email formats", () => {
+  const message = "Dear Applicant,\n\nYour consultation is at 10:00 EAT.\nPlease use WhatsApp.\n\nKind regards,\nISG <team>";
+  const template = notificationTemplate("account_notification_published", {
+    messageTitle: "Consultation & next steps",
+    messageBody: message,
+    path: "/dashboard/consultations",
+  }, "https://isg.example");
+  expect(template.subject).toBe("ISG Consultation & next steps");
+  expect(template.text).toContain(message);
+  expect(template.html).toContain("Consultation &amp; next steps");
+  expect(template.html).toContain("Dear Applicant,</p>");
+  expect(template.html).toContain("10:00 EAT.<br>Please use WhatsApp.");
+  expect(template.html).toContain("ISG &lt;team&gt;");
+  expect(template.html).toContain('href="https://isg.example/dashboard/consultations"');
+  expect(template.html).toContain("+7 928 212 01 21");
+});
+
+it("keeps custom messages readable in email without an external or dashboard link", () => {
+  const template = notificationTemplate("account_notification_published", {
+    messageTitle: "Office hours",
+    messageBody: "The team will be available today until 4 pm.",
+    path: "//elsewhere.invalid/dashboard",
+  }, "https://isg.example");
+  expect(template.text).toContain("The team will be available today until 4 pm.");
+  expect(template.html).not.toContain("elsewhere.invalid");
+  expect(template.html).not.toContain("https://isg.example/dashboard");
+});
 it("escapes applicant input in HTML email", () => {
   const template = notificationTemplate(
     "assessment_received",

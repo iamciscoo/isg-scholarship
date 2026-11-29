@@ -10,7 +10,7 @@ export function WhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={m.ui.whatsapp}
-      title={`${m.ui.whatsapp} · +7 928 212 01 21`}
+      title={`${m.ui.whatsapp} · ${site.whatsappNumber}`}
     >
       <span className="whatsapp-help">{m.ui.needHelp}</span>
       <svg viewBox="0 0 32 32" width="29" height="29" fill="currentColor" aria-hidden="true">

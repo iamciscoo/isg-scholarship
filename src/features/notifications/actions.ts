@@ -37,6 +37,7 @@ export async function publishNotification(
     p_recipient: p.audience === "all" ? null : p.recipient,
     p_request: p.request,
     p_email: p.email === "on",
+    ...(p.email === "on" ? { p_include_message: true } : {}),
   });
   if (error) return { error: "The notification could not be published. Check the recipient and try again." };
   if (p.email === "on") wakeNotifications();

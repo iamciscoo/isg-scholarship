@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { publishNotification } from "@/features/notifications/actions";
+import { site } from "@/config/site";
+import { notificationDraft, notificationTemplates } from "@/features/notifications/templates";
 import {
   isNotificationSource,
   isNotificationTopic,
@@ -32,13 +34,16 @@ beforeEach(() => {
 });
 
 it("publishes a preset title and destination with the edited message", async () => {
-  const result = await publishNotification({}, message({ title: "changed title", link: "https://elsewhere.invalid" }));
+  const result = await publishNotification({}, message({
+    title: "changed title", link: "https://elsewhere.invalid", email: "on",
+  }));
   expect(result.message).toBeDefined();
   expect(rpc).toHaveBeenCalledWith("publish_account_notification", expect.objectContaining({
     p_title: "Upload your consultation payment receipt",
     p_link: "/dashboard/consultations",
     p_body: "Open Consultations to upload your payment receipt.",
     p_recipient: recipient,
+    p_include_message: true,
   }));
 });
 
@@ -48,6 +53,7 @@ it("keeps a custom title when composing without a preset link", async () => {
     p_title: "Office hours changed",
     p_link: "",
   }));
+  expect(rpc.mock.calls[0][1]).not.toHaveProperty("p_include_message");
 });
 
 it("rejects template details that have not been filled in", async () => {
@@ -73,4 +79,16 @@ it("groups known automatic alerts and preset messages into the same categories",
   expect(notificationTopic("Office hours changed")).toBe("other");
   expect(isNotificationTopic(["payments"])).toBe(false);
   expect(isNotificationSource("unrecognized")).toBe(false);
+});
+
+it("starts every template with a greeting and includes the public WhatsApp number", () => {
+  for (const { id } of notificationTemplates) {
+    const draft = notificationDraft(id);
+    expect(draft).toMatch(/^Dear Applicant,\n\n/);
+    expect(draft).toContain(`WhatsApp at ${site.whatsappNumber}`);
+    expect(draft).toContain("Kind regards,");
+    expect(draft.length).toBeLessThan(2000);
+  }
+  expect(notificationDraft("advisor-contact")).toContain("includes your country code");
+  expect(notificationDraft("consultation-scheduled")).toContain("the number saved in your ISG profile");
 });

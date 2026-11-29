@@ -41,6 +41,109 @@
 .notification-admin-grid .filter-bar .notification-title-filter {
   flex-basis: 100%;
 }
+.notification-template-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid #b7c2d2;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  text-align: start;
+}
+.notification-template-trigger:disabled {
+  opacity: 0.65;
+}
+.notification-template-menu {
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: var(--radix-popover-trigger-width);
+  max-width: calc(100vw - 24px);
+  max-height: min(26rem, var(--radix-popover-content-available-height));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(15, 39, 80, 0.14);
+}
+.notification-template-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.notification-template-search input {
+  min-width: 0;
+  padding: 8px 10px;
+}
+.notification-template-options {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  overscroll-behavior: contain;
+}
+.notification-template-group > p,
+.notification-template-empty {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.notification-template-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: start;
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.notification-template-choice:hover,
+.notification-template-choice[aria-pressed="true"] {
+  background: #eef3fb;
+}
+.notification-template-choice:focus-visible {
+  outline-offset: -2px;
+}
+.notification-template-choice svg {
+  flex-shrink: 0;
+}
+.notification-draft-footer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -8px;
+  color: var(--muted);
+}
+.notification-character-count {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.notification-email-option {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f6f8fb;
+}
+.notification-email-option small {
+  color: var(--muted);
+}
 .row-actions {
   display: flex;
   align-items: center;

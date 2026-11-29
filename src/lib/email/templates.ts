@@ -1,3 +1,4 @@
+import { site } from "@/config/site";
 import { notificationEmailHtml } from "./notification-layout";
 
 export type NotificationDetails = {
@@ -14,6 +15,8 @@ export type NotificationDetails = {
   startsAt?: string;
   meetUrl?: string;
   path?: string;
+  messageTitle?: string;
+  messageBody?: string;
 };
 
 const consultation = "/dashboard/consultations";
@@ -131,7 +134,7 @@ function applicationReceiptCopy(status?: string): [string, string, string] {
 
 function workspacePath(value: string | undefined, fallback: string) {
   return value &&
-    /^\/dashboard(?:\/(?:consultations|application|applications(?:\/[0-9a-f-]{36})?))?$/.test(value)
+    /^\/dashboard(?:\/(?:profile|consultations|application|applications(?:\/[0-9a-f-]{36})?))?$/.test(value)
     ? value
     : fallback;
 }
@@ -147,6 +150,19 @@ function meetingLink(value?: string) {
 }
 
 export function notificationTemplate(event: string, payload: NotificationDetails, siteUrl: string) {
+  if (event === "account_notification_published" && payload.messageTitle?.trim() && payload.messageBody?.trim()) {
+    const title = payload.messageTitle.trim().replace(/\s+/g, " ");
+    const summary = payload.messageBody.trim();
+    const path = workspacePath(payload.path, "");
+    const action = path ? { label: "Open in your ISG account", url: new URL(path, siteUrl).href } : undefined;
+    return {
+      subject: `ISG ${title}`,
+      text: [summary, action && `${action.label}: ${action.url}`, `ISG WhatsApp: ${site.whatsappNumber}`]
+        .filter(Boolean)
+        .join("\n\n"),
+      html: notificationEmailHtml({ title, summary, action, siteUrl, isAccountMessage: true }),
+    };
+  }
   const assessment = event === "assessment_received";
   const staff = event === "team_assessment" || event === "team_enquiry";
   const [title, summary, fallback] = assessment
