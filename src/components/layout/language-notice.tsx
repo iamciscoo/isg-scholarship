@@ -5,7 +5,7 @@ export function LanguageNotice() {
   const pathname = usePathname();
   const { locale, m } = useLocale();
   return locale !== "en" &&
-    !["/", "/faqs"].includes(pathname) &&
+    !["/", "/faqs", "/contact"].includes(pathname) &&
     !/^\/(admin|advisor|dashboard)(\/|$)/.test(pathname) ? (
     <p className="container language-notice" role="status">
       {m.ui.detailsEnglish}
