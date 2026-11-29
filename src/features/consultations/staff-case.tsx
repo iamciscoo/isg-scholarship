@@ -128,7 +128,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           )}
         </section>
       )}
-      {admin && <PassportAssistance user={id} admin />}
+      <PassportAssistance user={id} admin={admin} staff />
       <UserFiles user={id} />
     </Workspace>
   );

@@ -13,14 +13,23 @@ const statusLabels: Record<string, string> = {
   approved: "Documents reviewed and payment verified",
 };
 
-export async function PassportAssistance({ user, admin = false }: { user: string; admin?: boolean }) {
+export async function PassportAssistance({
+  user,
+  admin = false,
+  staff = false,
+}: {
+  user: string;
+  admin?: boolean;
+  staff?: boolean;
+}) {
   const db = await createClient();
   const request = await db.from("passport_assistance_requests")
     .select("status,fee_tzs,review_note").eq("user_id", user).maybeSingle();
   if (request.error) throw new Error("Passport assistance unavailable");
-  if (!request.data) return admin ? null : <PassportInvitation />;
+  if (!request.data) return staff ? <PassportInvitation user={user} staff /> : <PassportInvitation />;
   const { status, fee_tzs, review_note } = request.data;
-  const editable = !admin && passportUploadsOpen(status);
+  // Staff can do the whole request for the applicant; admins additionally review it.
+  const editable = staff || !admin ? passportUploadsOpen(status) : false;
   const categories = Object.entries(passportRequirements);
   const [files, instructions] = await Promise.all([
     db.from("case_files").select("id,category,original_name").eq("user_id", user).eq("kind", "support")
@@ -53,16 +62,30 @@ export async function PassportAssistance({ user, admin = false }: { user: string
               {file && <FileLinks id={file.id} name={file.original_name || label} />}
               {!file && !editable && <p><Text>Awaiting upload</Text></p>}
               {editable && (
-                <FileUpload key={file?.id || category} kind="support" category={category} label={label}
-                  imageOnly={category === "passport_photo"} replacement={Boolean(file)} />
+                <FileUpload
+                  key={file?.id || category}
+                  kind="support"
+                  category={category}
+                  label={label}
+                  applicant={staff ? user : undefined}
+                  imageOnly={category === "passport_photo"}
+                  replacement={Boolean(file)}
+                />
               )}
             </li>
           );
         })}
       </ul>
-      {editable && (checklist.size === categories.length ? (
-        <ActionForm action={submitPassportAssistance} label="Submit passport assistance" trackChanges={false} />
-      ) : <p><Text>Upload all four files before submitting.</Text></p>)}
+      {editable &&
+        (checklist.size === categories.length ? (
+          <ActionForm action={submitPassportAssistance} label="Submit passport assistance" trackChanges={false}>
+            {staff && <input type="hidden" name="user" value={user} />}
+          </ActionForm>
+        ) : (
+          <p>
+            <Text>Upload all four files before submitting.</Text>
+          </p>
+        ))}
       {admin && status === "submitted" && (
         <ActionForm action={reviewPassportAssistance} decisions={{
           name: "approve",
@@ -80,17 +103,30 @@ export async function PassportAssistance({ user, admin = false }: { user: string
   );
 }
 
-function PassportInvitation() {
+function PassportInvitation({ user, staff = false }: { user?: string; staff?: boolean }) {
   return (
     <section className="workspace-panel passport-assistance" id="passport-assistance">
       <h2><Text>Passport assistance</Text></h2>
-      <p><Text>If you don’t have a Tanzanian passport, you can ask ISG to help with the application.</Text></p>
+      {staff ? (
+        <p>
+          <Text>If this applicant does not have a Tanzanian passport, ISG can handle the application for them.</Text>
+        </p>
+      ) : (
+        <p><Text>If you don’t have a Tanzanian passport, you can ask ISG to help with the application.</Text></p>
+      )}
       <p><Text>ISG passport assistance fee · TZS 300,000, separate from the consultation fee.</Text></p>
-      <ActionForm action={startPassportAssistance} label="Request passport assistance" trackChanges={false}>
-        <label className="checkbox-field">
-          <input type="checkbox" name="consent" required />
-          <Text>I agree to share my passport application documents with ISG for this service.</Text>
-        </label>
+      <ActionForm
+        action={startPassportAssistance}
+        label={staff ? "Start passport assistance" : "Request passport assistance"}
+        trackChanges={false}
+      >
+        {staff && user && <input type="hidden" name="user" value={user} />}
+        {!staff && (
+          <label className="checkbox-field">
+            <input type="checkbox" name="consent" required />
+            <Text>I agree to share my passport application documents with ISG for this service.</Text>
+          </label>
+        )}
       </ActionForm>
     </section>
   );

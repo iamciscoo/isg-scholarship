@@ -1,4 +1,8 @@
 export const passportRequirements = {
+  passport_fee_receipt: {
+    label: "Passport assistance payment receipt",
+    detail: "Upload the receipt for the TZS 300,000 ISG passport assistance payment.",
+  },
   passport_applicant_proof: {
     label: "Applicant’s birth or citizenship document",
     detail: "Upload your birth certificate, affidavit of birth or certificate of naturalization, as applicable.",
@@ -10,10 +14,6 @@ export const passportRequirements = {
   passport_photo: {
     label: "Passport-size photo",
     detail: "Upload one recent, clear passport-size photo with a light blue background.",
-  },
-  passport_fee_receipt: {
-    label: "Passport assistance payment receipt",
-    detail: "Upload the receipt for the TZS 300,000 ISG passport assistance payment.",
   },
 } as const;
 

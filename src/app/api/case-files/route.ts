@@ -93,9 +93,8 @@ export async function POST(request: Request) {
     const owner = applicant.data || user.id;
     const staffUpload = applicant.data !== null;
     if (passportCategory) {
-      if (staffUpload) return Response.json({ error: "You cannot upload for this applicant." }, { status: 403 });
       const { data: passport, error } = await db.from("passport_assistance_requests")
-        .select("status").eq("user_id", user.id).maybeSingle();
+        .select("status").eq("user_id", owner).maybeSingle();
       if (error || !passport || !passportUploadsOpen(passport.status))
         return Response.json({ error: "Passport uploads are closed." }, { status: 403 });
       if (passportCategory === "passport_photo" && (preparing || pdfId.data)) throw Error("Choose an image for the passport-size photo.");

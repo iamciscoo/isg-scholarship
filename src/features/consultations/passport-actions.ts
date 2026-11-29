@@ -6,24 +6,37 @@ import { requireStaff, requireUser } from "@/lib/auth/session";
 import type { ActionState } from "@/components/forms/action-form";
 
 const page = "/dashboard/consultations";
+const staffPaths = (user: string) => [`/admin/cases/${user}`, `/advisor/cases/${user}`];
+
+/** Staff pass the applicant in `user`; applicants act on their own account. */
+function staffTarget(fd: FormData) {
+  const value = fd.get("user");
+  return typeof value === "string" && z.uuid().safeParse(value).success ? value : null;
+}
 
 export async function startPassportAssistance(_: ActionState, fd: FormData): Promise<ActionState> {
-  const { db, role } = await requireUser();
-  if (role !== "applicant" || fd.get("consent") !== "on")
+  const target = staffTarget(fd);
+  const { db, role } = target ? await requireStaff() : await requireUser();
+  if (!target && (role !== "applicant" || fd.get("consent") !== "on"))
     return { error: "Confirm that ISG can review your passport documents." };
-  const { error } = await db.rpc("start_passport_assistance");
+  const { error } = await db.rpc("start_passport_assistance", target ? { p_user: target } : {});
+  if (error?.message === "Consultation required")
+    return { error: "Start a consultation for this applicant first." };
   if (error) return { error: "Passport assistance could not be started. Please try again." };
   revalidatePath(page);
+  if (target) staffPaths(target).forEach((path) => revalidatePath(path));
   return { message: "Passport assistance started." };
 }
 
-export async function submitPassportAssistance(): Promise<ActionState> {
-  const { db, role } = await requireUser();
-  if (role !== "applicant") return { error: "Passport assistance is unavailable." };
-  const { error } = await db.rpc("submit_passport_assistance");
+export async function submitPassportAssistance(_: ActionState, fd: FormData): Promise<ActionState> {
+  const target = staffTarget(fd);
+  const { db, role } = target ? await requireStaff() : await requireUser();
+  if (!target && role !== "applicant") return { error: "Passport assistance is unavailable." };
+  const { error } = await db.rpc("submit_passport_assistance", target ? { p_user: target } : {});
   if (error?.message === "Passport files missing") return { error: "Upload all four files before submitting." };
   if (error) return { error: "The passport assistance request could not be submitted. Please try again." };
   revalidatePath(page);
+  if (target) staffPaths(target).forEach((path) => revalidatePath(path));
   return { message: "Passport assistance submitted." };
 }
 
