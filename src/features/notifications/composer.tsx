@@ -7,6 +7,7 @@ import { LoadingDots } from "@/components/ui/loading-dots";
 import { publishNotification } from "./actions";
 import { hasTemplatePlaceholders, notificationDraft, notificationTemplate } from "./templates";
 import { TemplatePicker } from "./template-picker";
+import { RecipientPicker } from "./recipient-picker";
 export function NotificationComposer({
   recipients,
   requestId,
@@ -19,16 +20,11 @@ export function NotificationComposer({
   const [request] = useState(requestId);
   const [audience, setAudience] = useState("single");
   const [recipient, setRecipient] = useState("");
-  const [search, setSearch] = useState("");
-  const [open, setOpen] = useState(false);
   const [titleChoice, setTitleChoice] = useState("");
   const [customTitle, setCustomTitle] = useState("");
   const [body, setBody] = useState("");
   const locked = pending || Boolean(state.message);
   const needsDetails = Boolean(notificationTemplate(titleChoice)) && hasTemplatePlaceholders(body);
-  const matches = recipients
-    .filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .slice(0, 6);
   return (
     <form action={action} className="form-stack" aria-busy={pending}>
       <input type="hidden" name="request" value={request} />
@@ -60,57 +56,7 @@ export function NotificationComposer({
           </p>
         </>
       ) : (
-        <div
-          className="field"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
-          }}
-        >
-          <label htmlFor="recipient-search">
-            <Text>{"Recipient"}</Text>
-          </label>
-          <input type="hidden" name="recipient" value={recipient} />
-          <input
-            id="recipient-search"
-            type="search"
-            autoComplete="off"
-            placeholder={translate("Search by name or email")}
-            value={search}
-            onChange={(e) => {
-              setRecipient("");
-              setSearch(e.target.value);
-            }}
-            onFocus={() => setOpen(true)}
-            onClick={() => setOpen(true)}
-            disabled={locked}
-          />
-          {open && (
-            <ul className="recipient-picker">
-              {matches.map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className={p.id === recipient ? "selected" : ""}
-                    aria-pressed={p.id === recipient}
-                    onClick={() => {
-                      setRecipient(p.id);
-                      setSearch(p.name);
-                      setOpen(false);
-                    }}
-                    disabled={locked}
-                  >
-                    {p.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {open && !matches.length && (
-            <small>
-              <Text>{"No accounts match your search."}</Text>
-            </small>
-          )}
-        </div>
+        <RecipientPicker recipients={recipients} selected={recipient} onSelect={setRecipient} disabled={locked} />
       )}
       <TemplatePicker selected={titleChoice} disabled={locked} onSelect={(choice) => {
         if (choice === titleChoice) return;

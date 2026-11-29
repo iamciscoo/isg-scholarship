@@ -41,7 +41,7 @@
 .notification-admin-grid .filter-bar .notification-title-filter {
   flex-basis: 100%;
 }
-.notification-template-trigger {
+.notification-picker-trigger {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -55,10 +55,10 @@
   color: var(--navy);
   text-align: start;
 }
-.notification-template-trigger:disabled {
+.notification-picker-trigger:disabled {
   opacity: 0.65;
 }
-.notification-template-menu {
+.notification-picker-menu {
   z-index: 90;
   display: flex;
   flex-direction: column;
@@ -71,7 +71,7 @@
   background: #fff;
   box-shadow: 0 12px 28px rgba(15, 39, 80, 0.14);
 }
-.notification-template-search {
+.notification-picker-search {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -80,25 +80,25 @@
   border-bottom: 1px solid var(--line);
   color: var(--muted);
 }
-.notification-template-search input {
+.notification-picker-search input {
   min-width: 0;
   padding: 8px 10px;
 }
-.notification-template-options {
+.notification-picker-options {
   min-height: 0;
   overflow-y: auto;
   padding: 6px;
   overscroll-behavior: contain;
 }
-.notification-template-group > p,
-.notification-template-empty {
+.notification-picker-group > p,
+.notification-picker-empty {
   margin: 0;
   padding: 8px 10px 4px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 650;
 }
-.notification-template-choice {
+.notification-picker-choice {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -112,15 +112,30 @@
   font-size: 14px;
   line-height: 1.4;
 }
-.notification-template-choice:hover,
-.notification-template-choice[aria-pressed="true"] {
+.notification-picker-choice:hover,
+.notification-picker-choice[aria-pressed="true"] {
   background: #eef3fb;
 }
-.notification-template-choice:focus-visible {
+.notification-picker-choice:focus-visible {
   outline-offset: -2px;
 }
-.notification-template-choice svg {
+.notification-picker-choice svg {
   flex-shrink: 0;
+}
+.notification-picker-trigger > span,
+.notification-picker-choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.notification-recipient-name {
+  display: block;
+  font-weight: 650;
+}
+.notification-recipient-email {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .notification-draft-footer {
   display: flex;
