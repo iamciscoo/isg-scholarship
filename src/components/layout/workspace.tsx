@@ -56,7 +56,9 @@ function WorkspaceFrame({ children, role, email, active = "overview", account }:
   const profileLink = { href: "/dashboard/profile", label: "My profile", icon: UserRound, id: "profile" };
   const links = staff
     ? [
-        ...(role === "admin" ? [profileLink] : []),
+        ...(role === "admin"
+          ? [profileLink, { href: "/admin/users", label: "Users", icon: Users, id: "users" }]
+          : []),
         {
           href: role === "admin" ? "/admin/consultations" : base,
           label: "Consultations",
@@ -67,7 +69,6 @@ function WorkspaceFrame({ children, role, email, active = "overview", account }:
 
         ...(role === "admin"
           ? [
-              { href: "/admin/users", label: "Users", icon: Users, id: "users" },
               { href: "/admin/applications", label: "Applications", icon: ClipboardList, id: "applications" },
               { href: "/admin/payments", label: "Payments", icon: ClipboardList, id: "payments" },
               {

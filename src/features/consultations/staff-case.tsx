@@ -85,6 +85,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           </>
         )}
       </section>
+      <PassportAssistance user={id} admin={admin} staff />
       {record.payment_status === "verified" && (
         <section className="workspace-panel">
           <h2>
@@ -128,7 +129,6 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           )}
         </section>
       )}
-      <PassportAssistance user={id} admin={admin} staff />
       <UserFiles user={id} />
     </Workspace>
   );
