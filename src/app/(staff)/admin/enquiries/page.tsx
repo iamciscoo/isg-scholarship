@@ -43,7 +43,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
           </div>
         ) : (
           <div className="table-scroll">
-            <table>
+            <table className="inbox-table">
               <thead>
                 <tr>
                   <th>

@@ -15,17 +15,19 @@ export default async function Notifications({
   const composerKey = query.new || "initial";
   const search = (query.q || "").trim();
   const page = Math.min(10000, Math.max(1, Number.parseInt(query.page || "1", 10) || 1));
+  const size = 6;
+  const first = (page - 1) * size;
   const read = db
     .from("account_notifications")
     .select("id,title,body,recipient_id,created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .order("id")
-    .range((page - 1) * 20, page * 20 - 1);
+    .range(first, first + size - 1);
   const [people, messages] = await Promise.all([
     db.rpc("notification_recipients"),
     search ? read.ilike("title", `%${search}%`) : read,
   ]);
-  const totalPages = Math.max(1, Math.ceil((messages.count || 0) / 20));
+  const totalPages = Math.max(1, Math.ceil((messages.count || 0) / size));
   const pageLink = (number: number) =>
     `/admin/notifications?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(number) })}`;
   if (people.error || messages.error) throw new Error("Notification workspace unavailable");

@@ -15,6 +15,11 @@ export function NotificationComposer({
   const translate = useWorkspaceText();
   const [state, action, pending] = useActionState(publishNotification, {});
   const [audience, setAudience] = useState("single");
+  const [recipient, setRecipient] = useState("");
+  const [search, setSearch] = useState("");
+  const matches = recipients
+    .filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .slice(0, 6);
   return (
     <form action={action} className="form-stack">
       <input type="hidden" name="request" value={requestId} />
@@ -45,19 +50,41 @@ export function NotificationComposer({
           </p>
         </>
       ) : (
-        <label>
-          <Text>{"Recipient"}</Text>
-          <select name="recipient" required defaultValue="" disabled={Boolean(state.message)}>
-            <option value="">
-              <Text>{"Select an account"}</Text>
-            </option>
-            {recipients.map((p) => (
-              <option value={p.id} key={p.id}>
-                {p.name}
-              </option>
+        <div className="field">
+          <label htmlFor="recipient-search">
+            <Text>{"Recipient"}</Text>
+          </label>
+          <input type="hidden" name="recipient" value={recipient} />
+          <input
+            id="recipient-search"
+            type="search"
+            autoComplete="off"
+            placeholder={translate("Search by name or email")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            disabled={Boolean(state.message)}
+          />
+          <ul className="recipient-picker">
+            {matches.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={p.id === recipient ? "selected" : ""}
+                  aria-pressed={p.id === recipient}
+                  onClick={() => setRecipient(p.id)}
+                  disabled={Boolean(state.message)}
+                >
+                  {p.name}
+                </button>
+              </li>
             ))}
-          </select>
-        </label>
+          </ul>
+          {!matches.length && (
+            <small>
+              <Text>{"No accounts match your search."}</Text>
+            </small>
+          )}
+        </div>
       )}
       <label>
         <Text>{"Title"}</Text>
@@ -127,7 +154,7 @@ export function NotificationComposer({
           {translate(state.message)}
         </p>
       )}
-      <Button disabled={pending || Boolean(state.message)}>
+      <Button disabled={pending || Boolean(state.message) || (audience === "single" && !recipient)}>
         {pending ? (
           <>
             <Text>{"Publishing"}</Text>
