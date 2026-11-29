@@ -1,35 +1,66 @@
 import { Text } from "@/lib/i18n/workspace-text";
 import { getWorkspaceText } from "@/lib/i18n/server";
 import { randomUUID } from "node:crypto";
+import Form from "next/form";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
 import { NotificationComposer } from "@/features/notifications/composer";
 import { Button } from "@/components/ui/button";
+import {
+  categorizedNotificationTitles,
+  isNotificationSource,
+  isNotificationTopic,
+  notificationSources,
+  notificationTitles,
+  notificationTopic,
+} from "@/features/notifications/history-types";
+import { notificationTopics } from "@/features/notifications/templates";
+
+const path = "/admin/notifications";
+
+function historyLink(params: Record<string, string>) {
+  const query = new URLSearchParams(params).toString();
+  return query ? `${path}?${query}` : path;
+}
+
 export default async function Notifications({
   searchParams,
 }: {
-  searchParams: Promise<{ new?: string; q?: string; page?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [query, { db, user, role }, t] = await Promise.all([searchParams, requireStaff(true), getWorkspaceText()]);
-  const composerKey = query.new || "initial";
-  const search = (query.q || "").trim();
-  const page = Math.min(10000, Math.max(1, Number.parseInt(query.page || "1", 10) || 1));
+  const composerKey = typeof query.new === "string" ? query.new : "";
+  const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
+  const topic = isNotificationTopic(query.type) ? query.type : "";
+  const source = isNotificationSource(query.source) ? query.source : "";
+  const filtered = Boolean(search || topic || source);
+  const page = Math.min(10000, Math.max(1, Number.parseInt(typeof query.page === "string" ? query.page : "", 10) || 1));
   const size = 6;
   const first = (page - 1) * size;
   const read = db
     .from("account_notifications")
-    .select("id,title,body,recipient_id,created_at", { count: "exact" })
+    .select("id,title,body,recipient_id,author_id,created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .order("id")
     .range(first, first + size - 1);
-  const [people, messages] = await Promise.all([
-    db.rpc("notification_recipients"),
-    search ? read.ilike("title", `%${search}%`) : read,
-  ]);
+  if (search) read.ilike("title", `%${search.replace(/[\\%_*]/g, "\\$&")}%`);
+  if (topic === "other") {
+    read.not("title", "in", `(${categorizedNotificationTitles.map((title) => JSON.stringify(title)).join(",")})`);
+  } else if (topic) {
+    read.in("title", notificationTitles(topic));
+  }
+  if (source === "staff") read.not("author_id", "is", null);
+  if (source === "automatic") read.is("author_id", null);
+  const [people, messages] = await Promise.all([db.rpc("notification_recipients"), read]);
   const totalPages = Math.max(1, Math.ceil((messages.count || 0) / size));
-  const pageLink = (number: number) =>
-    `/admin/notifications?${new URLSearchParams({ ...(search ? { q: search } : {}), page: String(number) })}`;
+  const filters: Record<string, string> = {
+    ...(search ? { q: search } : {}),
+    ...(topic ? { type: topic } : {}),
+    ...(source ? { source } : {}),
+  };
+  const draft: Record<string, string> = composerKey ? { new: composerKey } : {};
+  const pageLink = (number: number) => historyLink({ ...filters, ...draft, page: String(number) });
   if (people.error || messages.error) throw new Error("Notification workspace unavailable");
   const recipients = (people.data as { id: string; name: string }[]).map((person) => ({
     ...person,
@@ -59,19 +90,43 @@ export default async function Notifications({
           <h2>
             <Text>{"Recently published"}</Text>
           </h2>
-          <form className="filter-bar" action="/admin/notifications" method="get">
+          <Form className="filter-bar" action={path} prefetch={false} key={historyLink(filters)}>
+            {composerKey && <input type="hidden" name="new" value={composerKey} />}
+            <label className="field notification-title-filter">
+              <Text>{"Search by title"}</Text>
+              <input type="search" name="q" defaultValue={search} maxLength={120} />
+            </label>
             <label className="field">
-              <Text>{"Search messages"}</Text>
-              <input type="search" name="q" defaultValue={search} />
+              <Text>{"Message type"}</Text>
+              <select name="type" defaultValue={topic}>
+                <option value="">{t("All message types")}</option>
+                {Object.entries(notificationTopics).map(([value, label]) => (
+                  <option key={value} value={value}>{t(label)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <Text>{"Message source"}</Text>
+              <select name="source" defaultValue={source}>
+                <option value="">{t("All sources")}</option>
+                {Object.entries(notificationSources).map(([value, label]) => (
+                  <option key={value} value={value}>{t(label)}</option>
+                ))}
+              </select>
             </label>
             <Button size="sm">
               <Text>{"Apply filter"}</Text>
             </Button>
-          </form>
+            {filtered && (
+              <Link href={historyLink(draft)} className="text-link">
+                <Text>{"Clear filters"}</Text>
+              </Link>
+            )}
+          </Form>
           {!messages.data.length ? (
             <p>
               <Text>
-                {search ? "No notifications match your search." : "No account notifications have been published."}
+                {filtered ? "No notifications match your filters." : "No account notifications have been published."}
               </Text>
             </p>
           ) : (
@@ -80,6 +135,9 @@ export default async function Notifications({
                 <li key={n.id}>
                   <h3>{n.title}</h3>
                   <p>{n.body}</p>
+                  <small className="notification-history-type">
+                    {t(notificationTopics[notificationTopic(n.title)])} · {t(notificationSources[n.author_id ? "staff" : "automatic"])}
+                  </small>
                   <small>
                     {n.recipient_id
                       ? recipientNames.get(n.recipient_id) || t("One account")
@@ -109,7 +167,7 @@ export default async function Notifications({
               </div>
             </div>
           )}
-          <Link href={"/admin/notifications?new=" + randomUUID()} className="text-link">
+          <Link href={historyLink({ ...filters, new: randomUUID() })} className="text-link">
             <Text>{"Start a new message"}</Text>
           </Link>
         </section>

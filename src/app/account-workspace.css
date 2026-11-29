@@ -32,7 +32,14 @@
   overflow-wrap: anywhere;
 }
 .notification-history small {
+  display: block;
   color: var(--muted);
+}
+.notification-history-type {
+  margin-bottom: 4px;
+}
+.notification-admin-grid .filter-bar .notification-title-filter {
+  flex-basis: 100%;
 }
 .row-actions {
   display: flex;

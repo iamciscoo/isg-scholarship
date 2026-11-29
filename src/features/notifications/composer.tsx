@@ -5,6 +5,12 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { publishNotification } from "./actions";
+import { hasTemplatePlaceholders, notificationTemplate, notificationTemplates, notificationTopics } from "./templates";
+
+const templateGroups = Object.entries(notificationTopics).flatMap(([topic, label]) => {
+  const templates = notificationTemplates.filter((template) => template.topic === topic);
+  return templates.length ? [{ label, templates }] : [];
+});
 export function NotificationComposer({
   recipients,
   requestId,
@@ -14,19 +20,25 @@ export function NotificationComposer({
 }) {
   const translate = useWorkspaceText();
   const [state, action, pending] = useActionState(publishNotification, {});
+  const [request] = useState(requestId);
   const [audience, setAudience] = useState("single");
   const [recipient, setRecipient] = useState("");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
+  const [titleChoice, setTitleChoice] = useState("");
+  const [customTitle, setCustomTitle] = useState("");
+  const [body, setBody] = useState("");
+  const needsDetails = Boolean(notificationTemplate(titleChoice)) && hasTemplatePlaceholders(body);
   const matches = recipients
     .filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
     .slice(0, 6);
   return (
     <form action={action} className="form-stack">
-      <input type="hidden" name="request" value={requestId} />
+      <input type="hidden" name="request" value={request} />
       <label>
         <Text>{"Audience"}</Text>
         <select
+          name="audience"
           value={audience}
           onChange={(e) => setAudience(e.target.value)}
           disabled={Boolean(state.message)}
@@ -67,7 +79,10 @@ export function NotificationComposer({
             autoComplete="off"
             placeholder={translate("Search by name or email")}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setRecipient("");
+              setSearch(e.target.value);
+            }}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
             disabled={Boolean(state.message)}
@@ -102,8 +117,42 @@ export function NotificationComposer({
       )}
       <label>
         <Text>{"Title"}</Text>
-        <input name="title" required minLength={3} maxLength={120} disabled={Boolean(state.message)} />
+        <select
+          name="template"
+          required
+          value={titleChoice}
+          disabled={pending || Boolean(state.message)}
+          onChange={(event) => {
+            const choice = event.target.value;
+            setTitleChoice(choice);
+            setBody(notificationTemplate(choice)?.body ?? "");
+          }}
+        >
+          <option value="" disabled>{translate("Choose a title")}</option>
+          {templateGroups.map(({ label, templates }) => (
+            <optgroup key={label} label={translate(label)}>
+              {templates.map(({ id, title }) => (
+                <option key={id} value={id}>{title}</option>
+              ))}
+            </optgroup>
+          ))}
+          <option value="custom">{translate("Custom message")}</option>
+        </select>
       </label>
+      {titleChoice === "custom" && (
+        <label>
+          <Text>{"Custom title"}</Text>
+          <input
+            name="title"
+            required
+            minLength={3}
+            maxLength={120}
+            value={customTitle}
+            onChange={(event) => setCustomTitle(event.target.value)}
+            disabled={pending || Boolean(state.message)}
+          />
+        </label>
+      )}
       <label>
         <Text>{"Message"}</Text>
         <textarea
@@ -112,35 +161,15 @@ export function NotificationComposer({
           minLength={5}
           maxLength={2000}
           rows={5}
-          disabled={Boolean(state.message)}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          aria-describedby={needsDetails ? "notification-template-hint" : undefined}
+          disabled={pending || Boolean(state.message)}
         />
       </label>
-      <label>
-        <Text>{"Optional destination"}</Text>
-        <select name="link" disabled={Boolean(state.message)}>
-          <option value="">
-            <Text>{"No link"}</Text>
-          </option>
-          <option value="/dashboard">
-            <Text>{"Account overview"}</Text>
-          </option>
-          <option value="/dashboard/profile">
-            <Text>{"Profile"}</Text>
-          </option>
-          <option value="/contact">
-            <Text>{"Contact ISG"}</Text>
-          </option>
-          <option value="/eligibility">
-            <Text>{"Eligibility assessment"}</Text>
-          </option>
-          <option value="/pathways">
-            <Text>{"Study pathways"}</Text>
-          </option>
-          <option value="/faqs">
-            <Text>{"Frequently asked questions"}</Text>
-          </option>
-        </select>
-      </label>
+      {needsDetails && (
+        <small id="notification-template-hint"><Text>{"Replace the bracketed details before publishing."}</Text></small>
+      )}
       <label className="checkbox-field">
         <input
           type="checkbox"
@@ -168,7 +197,7 @@ export function NotificationComposer({
           {translate(state.message)}
         </p>
       )}
-      <Button disabled={pending || Boolean(state.message) || (audience === "single" && !recipient)}>
+      <Button disabled={pending || Boolean(state.message) || !titleChoice || needsDetails || (audience === "single" && !recipient)}>
         {pending ? (
           <>
             <Text>{"Publishing"}</Text>
