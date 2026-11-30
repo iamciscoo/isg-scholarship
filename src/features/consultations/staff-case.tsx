@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { proposeApplication } from "@/features/applicants/tracking-actions";
 import { getLead } from "@/server/repositories/leads";
 import { packageStatus } from "@/features/applicants/package-status";
+import type { SavedNotificationTemplate } from "@/features/notifications/templates";
 import { receiptLabels, receiptTone } from "./progress";
 import { WhatsAppContact } from "./whatsapp-contact";
 import { FileUpload } from "./file-upload";
@@ -51,9 +52,14 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
   const form = assessment.lead.eligibility_assessments;
   const phone = form.phone.replace(/\D/g, "");
   // Advisors cannot read saved templates; the built-in library still shows for everyone.
-  const templates = admin
-    ? ((await db.from("notification_message_templates").select("id,topic,title,body").order("title")).data ?? [])
-    : [];
+  const [templates, groupRows] = admin
+    ? await Promise.all([
+        db.from("notification_message_templates").select("id,topic,title,body").order("title"),
+        db.from("notification_template_groups").select("id,title"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const savedTemplates = (templates.data ?? []) as SavedNotificationTemplate[];
+  const groupTitles = Object.fromEntries((groupRows.data ?? []).map((row) => [row.id, row.title]));
   const area = admin ? "admin" : "advisor";
   return (
     <Workspace role={role} email={user.email || ""} active="consultations">
@@ -78,7 +84,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           <Link className="text-link" href={`/${area}/leads/${record.lead_id}`}>
             <Text>{"Consultation details"}</Text>
           </Link>
-          <WhatsAppContact phone={phone} saved={templates} />
+          <WhatsAppContact phone={phone} saved={savedTemplates} groups={groupTitles} />
           {admin && (
             <Link className="text-link" href={`/admin/notifications?recipient=${id}`}>
               <Text>{"Send notification"}</Text>

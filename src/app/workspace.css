@@ -278,6 +278,16 @@ tr[data-href] td a:focus-visible {
   white-space: nowrap;
   cursor: pointer;
 }
+.template-group-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .template-group-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .package-hero-image {
   display: block;
   width: 100%;

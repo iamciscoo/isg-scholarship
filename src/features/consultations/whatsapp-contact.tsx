@@ -5,8 +5,10 @@ import { ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
 import { useWorkspaceText } from "@/lib/i18n/workspace-text";
 import {
+  groupTitle,
   notificationTemplates,
   notificationTopics,
+  type NotificationGroupTitles,
   type SavedNotificationTemplate,
 } from "@/features/notifications/templates";
 
@@ -18,9 +20,11 @@ import {
 export function WhatsAppContact({
   phone,
   saved,
+  groups = {},
 }: {
   phone: string;
   saved: SavedNotificationTemplate[];
+  groups?: NotificationGroupTitles;
 }) {
   const t = useWorkspaceText();
   const [open, setOpen] = useState(false);
@@ -30,12 +34,13 @@ export function WhatsAppContact({
     [...notificationTemplates, ...saved].map((template) => [template.title.toLowerCase(), template]),
   );
   const term = search.trim().toLowerCase();
-  const groups = Object.entries(notificationTopics).flatMap(([topic, label]) => {
+  const sections = Object.entries(notificationTopics).flatMap(([topic]) => {
+    const label = t(groupTitle(groups, topic as keyof typeof notificationTopics));
     const choices = [...templates.values()].filter(
       (template) =>
         template.topic === topic && `${template.title} ${label}`.toLowerCase().includes(term),
     );
-    return choices.length ? [{ topic, label: t(label), choices }] : [];
+    return choices.length ? [{ topic, label, choices }] : [];
   });
   // WhatsApp drops a prefilled message beyond ~2000 characters.
   const chat = (body?: string) =>
@@ -77,7 +82,7 @@ export function WhatsAppContact({
             >
               <span>{t("Empty chat")}</span>
             </a>
-            {groups.map(({ topic, label, choices }) => (
+            {sections.map(({ topic, label, choices }) => (
               <div className="notification-picker-group" key={topic}>
                 <p>{label}</p>
                 {choices.map((template) => (
@@ -94,7 +99,7 @@ export function WhatsAppContact({
                 ))}
               </div>
             ))}
-            {!groups.length && (
+            {!sections.length && (
               <p className="notification-picker-empty">{t("No templates match your search.")}</p>
             )}
           </div>

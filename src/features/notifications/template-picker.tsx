@@ -4,12 +4,18 @@ import { FileText } from "lucide-react";
 import { useId } from "react";
 import { useWorkspaceText } from "@/lib/i18n/workspace-text";
 import { NotificationPicker, NotificationPickerChoice } from "./notification-picker";
-import { notificationTopics, type NotificationTemplate } from "./templates";
+import {
+  groupTitle,
+  notificationTopics,
+  type NotificationGroupTitles,
+  type NotificationTemplate,
+} from "./templates";
 
-export function TemplatePicker({ templates, selected, disabled, onSelect }: {
+export function TemplatePicker({ templates, selected, disabled, groups, onSelect }: {
   templates: readonly NotificationTemplate[];
   selected: string;
   disabled: boolean;
+  groups: NotificationGroupTitles;
   onSelect: (choice: string) => void;
 }) {
   const t = useWorkspaceText();
@@ -32,7 +38,7 @@ export function TemplatePicker({ templates, selected, disabled, onSelect }: {
           const term = search.toLowerCase();
           const showCustom = custom.toLowerCase().includes(term);
           const matches = Object.entries(notificationTopics).flatMap(([topic, label]) => {
-            const category = t(label);
+            const category = t(groupTitle(groups, topic as keyof typeof notificationTopics));
             const choices = templates.filter((template) => template.topic === topic &&
               `${template.title} ${category}`.toLowerCase().includes(term));
             return choices.length ? [{ topic, category, choices }] : [];

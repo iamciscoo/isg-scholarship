@@ -1,14 +1,25 @@
 import { site } from "@/config/site";
 
+// Order is the order groups appear in every picker: consultations first, payments second.
 export const notificationTopics = {
-  payments: "Payments",
   consultations: "Consultations and meetings",
+  payments: "Payments",
   advisors: "Advisor contact",
   applications: "Applications",
   documents: "Documents",
   accounts: "Account updates",
   other: "Other messages",
 } as const;
+
+export type NotificationGroupTitles = Partial<Record<keyof typeof notificationTopics, string>>;
+
+/** Admins can rename a group; the built-in label is the fallback. */
+export function groupTitle(
+  groups: NotificationGroupTitles | undefined,
+  id: keyof typeof notificationTopics,
+) {
+  return groups?.[id]?.trim() || notificationTopics[id];
+}
 
 export type NotificationTopic = keyof typeof notificationTopics;
 

@@ -1,11 +1,11 @@
 "use client";
 import { Text, useWorkspaceText } from "@/lib/i18n/workspace-text";
 
-import { useActionState, useId, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { publishNotification } from "./actions";
-import { availableNotificationTemplates, hasTemplatePlaceholders, notificationTopics, type NotificationTopic, type SavedNotificationTemplate } from "./templates";
+import { availableNotificationTemplates, groupTitle, hasTemplatePlaceholders, notificationTopics, type NotificationGroupTitles, type NotificationTopic, type SavedNotificationTemplate } from "./templates";
 import { saveNotificationTemplate } from "./template-actions";
 import { MessageTextarea } from "./message-textarea";
 import { TemplatePicker } from "./template-picker";
@@ -13,11 +13,13 @@ import { RecipientPicker } from "./recipient-picker";
 export function NotificationComposer({
   recipients,
   saved,
+  groups,
   requestId,
   initialRecipient,
 }: {
   recipients: { id: string; name: string }[];
   saved: SavedNotificationTemplate[];
+  groups: NotificationGroupTitles;
   requestId: string;
   initialRecipient?: string;
 }) {
@@ -32,13 +34,31 @@ export function NotificationComposer({
   const [topic, setTopic] = useState<NotificationTopic>("other");
   const [body, setBody] = useState("");
   const [saving, startSave] = useTransition();
+  const [resetKey, setResetKey] = useState(0);
   const [saveState, setSaveState] = useState<{ error?: string; message?: string }>({});
   const templates = availableNotificationTemplates(saved);
   const selected = templates.find(({ id }) => id === titleChoice);
   const custom = titleChoice === "custom";
   const locked = pending || saving || Boolean(state.message);
   const needsDetails = Boolean(selected) && hasTemplatePlaceholders(body);
-  const canSave = body.trim().length >= 5 && (custom ? customTitle.trim().length >= 3 : body !== selected?.body);
+  const canSave =
+    body.trim().length >= 5 &&
+    (custom
+      ? customTitle.trim().length >= 3
+      : body !== selected?.body || topic !== selected?.topic);
+
+  // A published message clears the draft, so the next one starts from an empty form.
+  useEffect(() => {
+    if (!state.message) return;
+    setAudience("single");
+    setRecipient("");
+    setTitleChoice("");
+    setCustomTitle("");
+    setTopic("other");
+    setBody("");
+    setSaveState({});
+    setResetKey((key) => key + 1);
+  }, [state.message]);
 
   function saveTemplate() {
     startSave(async () => {
@@ -57,7 +77,7 @@ export function NotificationComposer({
     });
   }
   return (
-    <form action={action} className="form-stack" aria-busy={pending || saving}>
+    <form key={resetKey} action={action} className="form-stack" aria-busy={pending || saving}>
       <input type="hidden" name="request" value={request} />
       <label>
         <Text>{"Audience"}</Text>
@@ -89,11 +109,15 @@ export function NotificationComposer({
       ) : (
         <RecipientPicker recipients={recipients} selected={recipient} onSelect={setRecipient} disabled={locked} />
       )}
-      <TemplatePicker templates={templates} selected={titleChoice} disabled={locked} onSelect={(choice) => {
+      <TemplatePicker templates={templates} selected={titleChoice} groups={groups} disabled={locked} onSelect={(choice) => {
         if (choice === titleChoice) return;
         setTitleChoice(choice);
         setSaveState({});
-        if (choice !== "custom") setBody(templates.find(({ id }) => id === choice)?.body ?? "");
+        const picked = templates.find(({ id }) => id === choice);
+        if (picked) {
+          setBody(picked.body);
+          setTopic(picked.topic);
+        }
       }} />
       {custom && (
         <label>
@@ -130,16 +154,24 @@ export function NotificationComposer({
       </div>
       {(selected || custom) && (
         <div className="notification-template-save">
-          {custom && (
-            <div className="field">
-              <label htmlFor={topicId}><Text>{"Template category"}</Text></label>
-              <select id={topicId} value={topic} onChange={(event) => setTopic(event.target.value as NotificationTopic)} disabled={locked}>
-                {Object.entries(notificationTopics).map(([value, title]) => (
-                  <option value={value} key={value}>{translate(title)}</option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="field">
+            <label htmlFor={topicId}><Text>{"Group"}</Text></label>
+            <select
+              id={topicId}
+              value={topic}
+              onChange={(event) => setTopic(event.target.value as NotificationTopic)}
+              disabled={locked}
+            >
+              {Object.entries(notificationTopics).map(([value]) => (
+                <option value={value} key={value}>
+                  {translate(groupTitle(groups, value as NotificationTopic))}
+                </option>
+              ))}
+            </select>
+            <p className="field-help">
+              <Text>{"Change the group to move this template."}</Text>
+            </p>
+          </div>
           <Button type="button" variant="outline" size="sm" onClick={saveTemplate} disabled={locked || !canSave}>
             {translate(saving ? "Saving" : custom ? "Save as new template" : "Save template changes")}
           </Button>

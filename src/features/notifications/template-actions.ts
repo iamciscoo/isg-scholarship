@@ -19,7 +19,7 @@ export async function saveNotificationTemplate(input: unknown) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Check the template title and message." };
   const { id, title, topic, body } = parsed.data;
-  const metadata = { body, updated_by: user.id, updated_at: new Date().toISOString() };
+  const metadata = { body, topic, updated_by: user.id, updated_at: new Date().toISOString() };
   const preset = notificationTemplate(id);
   const table = db.from("notification_message_templates");
   let templateId = id;
@@ -31,9 +31,9 @@ export async function saveNotificationTemplate(input: unknown) {
     return { error: "Check the template title and message." };
   }
   const write = id === "custom"
-    ? table.insert({ id: templateId, title, topic, ...metadata })
+    ? table.insert({ id: templateId, title, ...metadata })
     : preset
-      ? table.upsert({ id, title: preset.title, topic: preset.topic, ...metadata })
+      ? table.upsert({ id, title: preset.title, ...metadata })
       : table.update(metadata).eq("id", id);
   const { data, error } = await write.select("id").single();
   if (error?.code === "23505") return { error: "A template with this title already exists." };

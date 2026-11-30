@@ -16,7 +16,13 @@ import {
   notificationTitles,
   notificationTopic,
 } from "@/features/notifications/history-types";
-import { notificationTopics, type SavedNotificationTemplate } from "@/features/notifications/templates";
+import {
+  groupTitle,
+  notificationTopics,
+  type NotificationGroupTitles,
+  type SavedNotificationTemplate,
+} from "@/features/notifications/templates";
+import { TemplateGroupEditor } from "@/features/notifications/group-editor";
 
 const path = "/admin/notifications";
 
@@ -42,12 +48,17 @@ export default async function Notifications({
   const page = Math.min(10000, Math.max(1, Number.parseInt(typeof query.page === "string" ? query.page : "", 10) || 1));
   const size = 6;
   const first = (page - 1) * size;
-  const [people, saved] = await Promise.all([
+  const [people, saved, groupRows] = await Promise.all([
     db.rpc("notification_recipients"),
     db.from("notification_message_templates").select("id,title,topic,body").order("title"),
+    db.from("notification_template_groups").select("id,title"),
   ]);
-  if (people.error || saved.error) throw new Error("Notification workspace unavailable");
+  if (people.error || saved.error || groupRows.error)
+    throw new Error("Notification workspace unavailable");
   const templates = (saved.data || []) as SavedNotificationTemplate[];
+  const groups = Object.fromEntries(
+    (groupRows.data || []).map((row) => [row.id, row.title]),
+  ) as NotificationGroupTitles;
   const read = db
     .from("account_notifications")
     .select("id,title,body,recipient_id,author_id,created_at", { count: "exact" })
@@ -91,11 +102,13 @@ export default async function Notifications({
           <NotificationComposer
             recipients={recipients}
             saved={templates}
+            groups={groups}
             key={composerKey}
             requestId={randomUUID()}
             initialRecipient={preset}
           />
         </section>
+        <TemplateGroupEditor groups={groups} />
         <section className="workspace-panel">
           <h2>
             <Text>{"Recently published"}</Text>
@@ -110,8 +123,10 @@ export default async function Notifications({
               <Text>{"Message type"}</Text>
               <select name="type" defaultValue={topic}>
                 <option value="">{t("All message types")}</option>
-                {Object.entries(notificationTopics).map(([value, label]) => (
-                  <option key={value} value={value}>{t(label)}</option>
+                {Object.entries(notificationTopics).map(([value]) => (
+                  <option key={value} value={value}>
+                    {t(groupTitle(groups, value as keyof typeof notificationTopics))}
+                  </option>
                 ))}
               </select>
             </label>
@@ -146,7 +161,8 @@ export default async function Notifications({
                   <h3>{n.title}</h3>
                   <p>{n.body}</p>
                   <small className="notification-history-type">
-                    {t(notificationTopics[notificationTopic(n.title, templates)])} · {t(notificationSources[n.author_id ? "staff" : "automatic"])}
+                    {t(groupTitle(groups, notificationTopic(n.title, templates)))} ·{" "}
+                    {t(notificationSources[n.author_id ? "staff" : "automatic"])}
                   </small>
                   <small>
                     {n.recipient_id
