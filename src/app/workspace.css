@@ -271,9 +271,21 @@ tr[data-href] td a:focus-visible {
 }
 .case-actions > .whatsapp-trigger {
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
+  padding: 10px 8px;
+  font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
+}
+.package-hero-image {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin-block: 10px 4px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 .passport-assistance .case-file-list li {
   display: flex;

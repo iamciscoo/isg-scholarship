@@ -3,6 +3,7 @@ import { getWorkspaceText } from "@/lib/i18n/server";
 import { Text } from "@/lib/i18n/workspace-text";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { z } from "zod";
 import { requireUser, requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
@@ -87,6 +88,16 @@ export async function ApplicationDetail({
       <p>
         {proposal.provider} · {proposal.destination} · {proposal.studyLevel}
       </p>
+      {proposal.image && (
+        <Image
+          className="package-hero-image"
+          src={proposal.image}
+          alt=""
+          width={480}
+          height={270}
+          unoptimized
+        />
+      )}
       <ApplicationTabs
         details={
           <>

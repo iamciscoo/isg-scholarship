@@ -109,15 +109,26 @@ async function PackageCatalogue({ db, query }: { db: SupabaseClient; query: Reco
             {(list.data as ScholarshipPackage[]).map((item) => (
               <li key={item.id}>
                 <div className="package-row">
-                  {item.image && (
+                  {item.private_image_id ? (
                     <Image
                       className="package-row-thumb"
-                      src={item.image}
+                      src={`/api/scholarship-images/${item.private_image_id}`}
                       alt=""
                       width={96}
                       height={64}
                       unoptimized
                     />
+                  ) : (
+                    item.image && (
+                      <Image
+                        className="package-row-thumb"
+                        src={item.image}
+                        alt=""
+                        width={96}
+                        height={64}
+                        unoptimized
+                      />
+                    )
                   )}
                   <div>
                     <strong>{item.name}</strong>
