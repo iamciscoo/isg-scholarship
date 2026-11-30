@@ -278,6 +278,20 @@ tr[data-href] td a:focus-visible {
   white-space: nowrap;
   cursor: pointer;
 }
+.template-group-editor {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.template-group-editor > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.template-group-editor[open] > summary {
+  margin-bottom: 12px;
+}
 .template-group-grid {
   display: grid;
   gap: 12px;

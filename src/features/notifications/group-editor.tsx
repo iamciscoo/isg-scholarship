@@ -5,10 +5,10 @@ import { groupTitle, notificationTopics, type NotificationGroupTitles } from "./
 
 export function TemplateGroupEditor({ groups }: { groups: NotificationGroupTitles }) {
   return (
-    <section className="workspace-panel">
-      <h2>
-        <Text>{"Template groups"}</Text>
-      </h2>
+    <details className="template-group-editor">
+      <summary>
+        <Text>{"Rename template groups"}</Text>
+      </summary>
       <form action={saveNotificationGroups} className="form-stack">
         <div className="template-group-grid">
           {Object.entries(notificationTopics).map(([id, label]) => (
@@ -28,6 +28,6 @@ export function TemplateGroupEditor({ groups }: { groups: NotificationGroupTitle
           <Text>{"Save group names"}</Text>
         </Button>
       </form>
-    </section>
+    </details>
   );
 }

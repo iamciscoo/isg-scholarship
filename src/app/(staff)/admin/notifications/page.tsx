@@ -107,8 +107,8 @@ export default async function Notifications({
             requestId={randomUUID()}
             initialRecipient={preset}
           />
+          <TemplateGroupEditor groups={groups} />
         </section>
-        <TemplateGroupEditor groups={groups} />
         <section className="workspace-panel">
           <h2>
             <Text>{"Recently published"}</Text>
