@@ -1,31 +1,47 @@
 "use client";
 import { Text, useWorkspaceText } from "@/lib/i18n/workspace-text";
 
-import { useActionState, useEffect, useId, useState, useTransition } from "react";
+import { useActionState, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingDots } from "@/components/ui/loading-dots";
-import { publishNotification } from "./actions";
+import { publishNotification, type NotificationState } from "./actions";
 import { availableNotificationTemplates, groupTitle, hasTemplatePlaceholders, notificationTopics, type NotificationGroupTitles, type NotificationTopic, type SavedNotificationTemplate } from "./templates";
 import { saveNotificationTemplate } from "./template-actions";
 import { MessageTextarea } from "./message-textarea";
 import { TemplatePicker } from "./template-picker";
 import { RecipientPicker } from "./recipient-picker";
-export function NotificationComposer({
-  recipients,
-  saved,
-  groups,
-  requestId,
-  initialRecipient,
-}: {
+type ComposerProps = {
   recipients: { id: string; name: string }[];
   saved: SavedNotificationTemplate[];
   groups: NotificationGroupTitles;
   requestId: string;
   initialRecipient?: string;
+};
+
+export function NotificationComposer(props: ComposerProps) {
+  const [state, action, pending] = useActionState(publishNotification, {});
+  // A new key clears the draft after a publish, while a failed one keeps it.
+  return (
+    <ComposerForm key={state.publishedAt ?? 0} {...props} state={state} action={action} pending={pending} />
+  );
+}
+
+function ComposerForm({
+  recipients,
+  saved,
+  groups,
+  requestId,
+  initialRecipient,
+  state,
+  action,
+  pending,
+}: ComposerProps & {
+  state: NotificationState;
+  action: (payload: FormData) => void;
+  pending: boolean;
 }) {
   const translate = useWorkspaceText();
   const topicId = useId();
-  const [state, action, pending] = useActionState(publishNotification, {});
   const [request] = useState(requestId);
   const [audience, setAudience] = useState("single");
   const [recipient, setRecipient] = useState(initialRecipient ?? "");
@@ -34,31 +50,18 @@ export function NotificationComposer({
   const [topic, setTopic] = useState<NotificationTopic>("other");
   const [body, setBody] = useState("");
   const [saving, startSave] = useTransition();
-  const [resetKey, setResetKey] = useState(0);
   const [saveState, setSaveState] = useState<{ error?: string; message?: string }>({});
   const templates = availableNotificationTemplates(saved);
   const selected = templates.find(({ id }) => id === titleChoice);
   const custom = titleChoice === "custom";
-  const locked = pending || saving || Boolean(state.message);
+  // The draft is cleared after a publish, so the form must stay usable.
+  const locked = pending || saving;
   const needsDetails = Boolean(selected) && hasTemplatePlaceholders(body);
   const canSave =
     body.trim().length >= 5 &&
     (custom
       ? customTitle.trim().length >= 3
       : body !== selected?.body || topic !== selected?.topic);
-
-  // A published message clears the draft, so the next one starts from an empty form.
-  useEffect(() => {
-    if (!state.message) return;
-    setAudience("single");
-    setRecipient("");
-    setTitleChoice("");
-    setCustomTitle("");
-    setTopic("other");
-    setBody("");
-    setSaveState({});
-    setResetKey((key) => key + 1);
-  }, [state.message]);
 
   function saveTemplate() {
     startSave(async () => {
@@ -77,7 +80,7 @@ export function NotificationComposer({
     });
   }
   return (
-    <form key={resetKey} action={action} className="form-stack" aria-busy={pending || saving}>
+    <form action={action} className="form-stack" aria-busy={pending || saving}>
       <input type="hidden" name="request" value={request} />
       <label>
         <Text>{"Audience"}</Text>

@@ -37,7 +37,7 @@ export function TemplatePicker({ templates, selected, disabled, groups, onSelect
         {(search, choose) => {
           const term = search.toLowerCase();
           const showCustom = custom.toLowerCase().includes(term);
-          const matches = Object.entries(notificationTopics).flatMap(([topic, label]) => {
+          const matches = Object.entries(notificationTopics).flatMap(([topic]) => {
             const category = t(groupTitle(groups, topic as keyof typeof notificationTopics));
             const choices = templates.filter((template) => template.topic === topic &&
               `${template.title} ${category}`.toLowerCase().includes(term));

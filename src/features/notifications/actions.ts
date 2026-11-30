@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth/session";
 import { wakeNotifications } from "@/server/services/notification-delivery";
 import { hasTemplatePlaceholders, notificationTemplate } from "./templates";
-export type NotificationState = { error?: string; message?: string };
+export type NotificationState = { error?: string; message?: string; publishedAt?: number };
 export async function publishNotification(
   _previous: NotificationState,
   fd: FormData,
@@ -49,6 +49,7 @@ export async function publishNotification(
   if (p.email === "on") wakeNotifications();
   revalidatePath("/admin/notifications");
   return {
+    publishedAt: Date.now(),
     message: p.email === "on"
       ? "Notification published. Email alerts are queued for confirmed addresses."
       : "Notification published. It is now available in the recipients’ ISG accounts.",
