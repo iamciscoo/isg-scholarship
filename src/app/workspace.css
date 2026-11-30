@@ -314,13 +314,6 @@ tr[data-href] td a:focus-visible {
   border-radius: 12px;
   object-fit: cover;
 }
-.passport-assistance .case-file-list li {
-  display: flex;
-  flex-direction: column;
-}
-.passport-assistance .case-file-list li > form:last-child {
-  margin-top: auto;
-}
 .payment-row-links {
   display: flex;
   gap: 12px;

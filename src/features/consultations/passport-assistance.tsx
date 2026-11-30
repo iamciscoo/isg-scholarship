@@ -9,6 +9,7 @@ import {
 } from "@/lib/validation/passport-assistance";
 import { FileLinks } from "./file-links";
 import { FileUpload } from "./file-upload";
+import { NidaInput } from "./nida-input";
 import {
   reviewPassportAssistance,
   savePassportNida,
@@ -73,6 +74,9 @@ export async function PassportAssistance({
               {editable && <p><Text>{detail}</Text></p>}
               {file && <FileLinks id={file.id} name={file.original_name || label} />}
               {!file && !editable && <p><Text>Awaiting upload</Text></p>}
+              {category === "passport_national_id" && (!file || nida) && (
+                <NidaNumber user={staff ? user : undefined} value={nida} editable={editable} />
+              )}
               {editable && (
                 <FileUpload
                   key={file?.id || category}
@@ -83,9 +87,6 @@ export async function PassportAssistance({
                   imageOnly={category === "passport_photo"}
                   replacement={Boolean(file)}
                 />
-              )}
-              {category === "passport_national_id" && (
-                <NidaNumber user={staff ? user : undefined} value={nida} editable={editable} />
               )}
             </li>
           );
@@ -118,7 +119,7 @@ export async function PassportAssistance({
   );
 }
 
-/** NIDA card photo or, failing that, the 20 digits printed on it. */
+/** The number is only a fallback for people without a photo of the card. */
 function NidaNumber({
   user,
   value,
@@ -136,16 +137,26 @@ function NidaNumber({
     ) : null;
   }
   return (
-    <ActionForm action={savePassportNida} label="Save NIDA number" trackChanges={false}>
-      {user && <input type="hidden" name="user" value={user} />}
-      <label className="field">
-        <Text>{"NIDA number"}</Text>
-        <input name="number" defaultValue={formatNida(value)} maxLength={26} inputMode="numeric" required />
-      </label>
-      <p>
-        <Text>{"Or type the number as it appears on the card"}</Text> · 20030222 23101 00001 25
-      </p>
-    </ActionForm>
+    <details className="nida-option">
+      <summary>
+        {value ? (
+          <span>
+            <Text>{"NIDA number"}</Text>
+            {": "}
+            {formatNida(value)}
+          </span>
+        ) : (
+          <Text>{"Don’t have the card? Enter the NIDA number instead."}</Text>
+        )}
+      </summary>
+      <ActionForm action={savePassportNida} label="Save NIDA number" trackChanges={false}>
+        {user && <input type="hidden" name="user" value={user} />}
+        <label className="field">
+          <Text>{"NIDA number"}</Text>
+          <NidaInput defaultValue={value} />
+        </label>
+      </ActionForm>
+    </details>
   );
 }
 

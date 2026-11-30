@@ -19,8 +19,7 @@ export const passportRequirements = {
   },
   passport_national_id: {
     label: "National identification card (NIDA)",
-    detail:
-      "Upload a clear photo or scan of your NIDA card. If you don’t have one, type the NIDA number instead.",
+    detail: "Upload a clear photo or scan of your NIDA card.",
   },
 } as const;
 
@@ -46,10 +45,12 @@ export function nidaNumber() {
   });
 }
 
-export function formatNida(digits: string) {
-  return digits.length === 20
-    ? `${digits.slice(0, 8)} ${digits.slice(8, 13)} ${digits.slice(13, 18)} ${digits.slice(18)}`
-    : digits;
+/** Groups digits 8-5-5-2 as they are typed: 20030222 23101 00001 25. */
+export function formatNida(value: string) {
+  const digits = normalizeNida(value).slice(0, 20);
+  return [digits.slice(0, 8), digits.slice(8, 13), digits.slice(13, 18), digits.slice(18, 20)]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function passportUploadsOpen(status: string) {

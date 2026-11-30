@@ -175,9 +175,39 @@
   margin-bottom: 16px;
 }
 .passport-assistance .case-file-list li {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
   min-width: 0;
+}
+.passport-assistance .case-file-list li > h3 {
+  margin: 0;
+}
+.passport-assistance .case-file-list li > p {
+  flex-basis: auto;
+}
+.passport-assistance .nida-option {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  font-size: 12px;
+}
+.passport-assistance .nida-option > summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--muted);
+}
+.passport-assistance .nida-option[open] > summary {
+  margin-bottom: 10px;
+}
+/* The uploader is pinned to the bottom so its buttons line up across cards. */
+.passport-assistance .case-file-list li > form:first-of-type {
+  margin-top: auto;
+}
+.passport-assistance .case-file-list li form > .button,
+.passport-assistance .case-file-list li .file-picker,
+.passport-assistance .case-file-list li .file-picker > .button {
+  width: 100%;
 }
 .operation-grid {
   display: grid;
