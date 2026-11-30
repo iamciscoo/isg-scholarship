@@ -177,6 +177,9 @@
 .passport-assistance .case-file-list li {
   display: flex;
   flex-direction: column;
+  /* Base list styling is row-based: without these resets the wrap creates a second column. */
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 10px;
   align-items: stretch;
   min-width: 0;
@@ -208,6 +211,10 @@
 .passport-assistance .case-file-list li .file-picker,
 .passport-assistance .case-file-list li .file-picker > .button {
   width: 100%;
+}
+.passport-assistance .case-file-list li .form-stack > .button {
+  justify-self: stretch;
+  min-width: 0;
 }
 .operation-grid {
   display: grid;
