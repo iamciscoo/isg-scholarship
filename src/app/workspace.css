@@ -274,7 +274,10 @@ tr[data-href] td a:focus-visible {
   gap: 4px;
   width: 100%;
   padding: 10px 8px;
+  font: inherit;
   font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -352,6 +355,8 @@ tr[data-href] td a:focus-visible {
 .case-actions > .whatsapp-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--line);
