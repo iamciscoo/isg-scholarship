@@ -14,6 +14,13 @@ export const receiptLabels: Record<string, string> = {
   rejected: "Receipt rejected",
 };
 
+/** Green once verified, amber while money is still owed or a receipt bounced. */
+export function receiptTone(status: string) {
+  if (status === "verified") return "confirmed";
+  if (status === "pending_verification") return "";
+  return "attention";
+}
+
 export function consultationProgress(
   consultation: CaseProgress | null,
   {

@@ -10,7 +10,8 @@ import { ActionForm } from "@/components/forms/action-form";
 import { proposeApplication } from "@/features/applicants/tracking-actions";
 import { getLead } from "@/server/repositories/leads";
 import { packageStatus } from "@/features/applicants/package-status";
-import { receiptLabels } from "./progress";
+import { receiptLabels, receiptTone } from "./progress";
+import { WhatsAppContact } from "./whatsapp-contact";
 import { FileUpload } from "./file-upload";
 import { UserFiles } from "./user-files";
 import { PassportAssistance } from "./passport-assistance";
@@ -49,6 +50,10 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
     throw Error("Consultation details unavailable");
   const form = assessment.lead.eligibility_assessments;
   const phone = form.phone.replace(/\D/g, "");
+  // Advisors have no saved templates to pick from, so they get the plain chat only.
+  const templates = admin
+    ? ((await db.from("notification_message_templates").select("id,title,body").order("title")).data ?? [])
+    : [];
   const area = admin ? "admin" : "advisor";
   return (
     <Workspace role={role} email={user.email || ""} active="consultations">
@@ -59,7 +64,9 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
         {form.reference} · {form.preferred_fields}
       </p>
       <section className="workspace-panel">
-        <span className="status-pill">{translate(receiptLabels[record.payment_status])}</span>
+        <span className={`status-pill ${receiptTone(record.payment_status)}`.trim()}>
+          {translate(receiptLabels[record.payment_status])}
+        </span>
         <div className="workspace-action-row case-actions">
           {receipt.data && admin && (
             <Link className="text-link" href={`/admin/receipts/${receipt.data.id}`}>
@@ -71,9 +78,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           <Link className="text-link" href={`/${area}/leads/${record.lead_id}`}>
             <Text>{"Consultation details"}</Text>
           </Link>
-          <a className="text-link" href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer">
-            <Text>{"Contact on WhatsApp"}</Text>
-          </a>
+          <WhatsAppContact phone={phone} templates={templates} />
           {admin && (
             <Link className="text-link" href={`/admin/notifications?recipient=${id}`}>
               <Text>{"Send notification"}</Text>

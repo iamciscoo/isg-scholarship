@@ -4,7 +4,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
 import { listLeads, getAdvisors } from "@/server/repositories/leads";
 import { stageLabel } from "@/lib/validation/leads";
-import { consultationProgress } from "@/features/consultations/progress";
+import { consultationProgress, receiptTone } from "@/features/consultations/progress";
 import { Text } from "@/lib/i18n/workspace-text";
 import { getLocale } from "@/lib/i18n/server";
 import { LeadFilters, type LeadQuery } from "./lead-filters";
@@ -106,6 +106,7 @@ export async function LeadList({ admin, query }: { admin: boolean; query: LeadQu
                 level: assessment.study_level,
                 consultation: record ? progress.consultation : stageLabel(lead.stage),
                 receipt: record ? progress.receipt : "—",
+                receiptTone: record ? receiptTone(record.payment_status) : "",
                 application: record ? progress.application : "—",
                 received: new Intl.DateTimeFormat(locale, {
                   dateStyle: "medium",

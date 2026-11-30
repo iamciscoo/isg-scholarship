@@ -90,6 +90,9 @@ export default async function Payments({
             <thead>
               <tr>
                 <th scope="col">
+                  <Text>{"#"}</Text>
+                </th>
+                <th scope="col">
                   <Text>{"Applicant"}</Text>
                 </th>
                 <th scope="col">
@@ -108,12 +111,13 @@ export default async function Payments({
               </tr>
             </thead>
             <tbody>
-              {items.map((p) => (
+              {items.map((p, index) => (
                 <tr key={`${p.kind}:${p.id}`}>
+                  <td>{(page - 1) * 20 + index + 1}</td>
                   <td>{p.applicant}</td>
                   <td>{p.title}</td>
                   <td>
-                    <span className="status-pill">
+                    <span className={`status-pill ${p.state === "verified" ? "confirmed" : "attention"}`}>
                       {p.amount === 0 && p.state === "verified" ? translate("No fee due") : filters[p.state]}
                     </span>
                   </td>

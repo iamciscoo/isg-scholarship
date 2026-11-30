@@ -1,10 +1,20 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { createClient } from "@/lib/supabase/server";
 import { Text } from "@/lib/i18n/workspace-text";
-import { passportRequirements, passportUploadsOpen } from "@/lib/validation/passport-assistance";
+import {
+  formatNida,
+  passportFiles,
+  passportRequirements,
+  passportUploadsOpen,
+} from "@/lib/validation/passport-assistance";
 import { FileLinks } from "./file-links";
 import { FileUpload } from "./file-upload";
-import { reviewPassportAssistance, startPassportAssistance, submitPassportAssistance } from "./passport-actions";
+import {
+  reviewPassportAssistance,
+  savePassportNida,
+  startPassportAssistance,
+  submitPassportAssistance,
+} from "./passport-actions";
 
 const statusLabels: Record<string, string> = {
   collecting: "Collecting documents",
@@ -24,10 +34,10 @@ export async function PassportAssistance({
 }) {
   const db = await createClient();
   const request = await db.from("passport_assistance_requests")
-    .select("status,fee_tzs,review_note").eq("user_id", user).maybeSingle();
+    .select("status,fee_tzs,review_note,national_id_number").eq("user_id", user).maybeSingle();
   if (request.error) throw new Error("Passport assistance unavailable");
   if (!request.data) return staff ? <PassportInvitation user={user} staff /> : <PassportInvitation />;
-  const { status, fee_tzs, review_note } = request.data;
+  const { status, fee_tzs, review_note, national_id_number: nida } = request.data;
   // Staff can do the whole request for the applicant; admins additionally review it.
   const editable = staff || !admin ? passportUploadsOpen(status) : false;
   const categories = Object.entries(passportRequirements);
@@ -38,6 +48,8 @@ export async function PassportAssistance({
   ]);
   if (files.error || instructions.error) throw new Error("Passport assistance details unavailable");
   const checklist = new Map((files.data || []).map((file) => [file.category, file]));
+  const nationalId = checklist.get("passport_national_id");
+  const ready = passportFiles.every((key) => checklist.has(key)) && (Boolean(nationalId) || Boolean(nida));
   return (
     <section className="workspace-panel passport-assistance" id="passport-assistance">
       <h2><Text>Passport assistance</Text></h2>
@@ -72,18 +84,21 @@ export async function PassportAssistance({
                   replacement={Boolean(file)}
                 />
               )}
+              {category === "passport_national_id" && (
+                <NidaNumber user={staff ? user : undefined} value={nida} editable={editable} />
+              )}
             </li>
           );
         })}
       </ul>
       {editable &&
-        (checklist.size === categories.length ? (
+        (ready ? (
           <ActionForm action={submitPassportAssistance} label="Submit passport assistance" trackChanges={false}>
             {staff && <input type="hidden" name="user" value={user} />}
           </ActionForm>
         ) : (
           <p>
-            <Text>Upload all four files before submitting.</Text>
+            <Text>Upload the four files and add your NIDA number before submitting.</Text>
           </p>
         ))}
       {admin && status === "submitted" && (
@@ -100,6 +115,37 @@ export async function PassportAssistance({
         </ActionForm>
       )}
     </section>
+  );
+}
+
+/** NIDA card photo or, failing that, the 20 digits printed on it. */
+function NidaNumber({
+  user,
+  value,
+  editable,
+}: {
+  user?: string;
+  value: string;
+  editable: boolean;
+}) {
+  if (!editable) {
+    return value ? (
+      <p>
+        <Text>{"NIDA number"}</Text>: {formatNida(value)}
+      </p>
+    ) : null;
+  }
+  return (
+    <ActionForm action={savePassportNida} label="Save NIDA number" trackChanges={false}>
+      {user && <input type="hidden" name="user" value={user} />}
+      <label className="field">
+        <Text>{"NIDA number"}</Text>
+        <input name="number" defaultValue={formatNida(value)} maxLength={26} inputMode="numeric" required />
+      </label>
+      <p>
+        <Text>{"Or type the number as it appears on the card"}</Text> · 20030222 23101 00001 25
+      </p>
+    </ActionForm>
   );
 }
 

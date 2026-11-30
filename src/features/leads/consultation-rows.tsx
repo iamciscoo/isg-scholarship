@@ -11,6 +11,7 @@ export type ConsultationRow = {
   level: string;
   consultation: string;
   receipt: string;
+  receiptTone: string;
   application: string;
   received: string;
 };
@@ -55,7 +56,9 @@ export function ConsultationRows({ rows }: { rows: ConsultationRow[] }) {
                   </span>
                 </td>
                 <td>
-                  <Text>{row.receipt}</Text>
+                  <span className={`status-pill ${row.receiptTone}`.trim()}>
+                    <Text>{row.receipt}</Text>
+                  </span>
                 </td>
                 <td>
                   <Text>{row.application}</Text>
@@ -92,7 +95,9 @@ export function ConsultationRows({ rows }: { rows: ConsultationRow[] }) {
                     <Text>Receipt</Text>
                   </dt>
                   <dd>
-                    <Text>{row.receipt}</Text>
+                    <span className={`status-pill ${row.receiptTone}`.trim()}>
+                      <Text>{row.receipt}</Text>
+                    </span>
                   </dd>
                 </div>
                 <div>

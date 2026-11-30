@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff, requireUser } from "@/lib/auth/session";
+import { nidaNumber } from "@/lib/validation/passport-assistance";
 import type { ActionState } from "@/components/forms/action-form";
 
 const page = "/dashboard/consultations";
@@ -33,11 +34,31 @@ export async function submitPassportAssistance(_: ActionState, fd: FormData): Pr
   const { db, role } = target ? await requireStaff() : await requireUser();
   if (!target && role !== "applicant") return { error: "Passport assistance is unavailable." };
   const { error } = await db.rpc("submit_passport_assistance", target ? { p_user: target } : {});
-  if (error?.message === "Passport files missing") return { error: "Upload all four files before submitting." };
+  if (error?.message === "Passport files missing")
+    return { error: "Upload the four files and add your NIDA number before submitting." };
+  if (error?.message === "National ID missing")
+    return { error: "Add your NIDA card photo or the NIDA number before submitting." };
   if (error) return { error: "The passport assistance request could not be submitted. Please try again." };
   revalidatePath(page);
   if (target) staffPaths(target).forEach((path) => revalidatePath(path));
   return { message: "Passport assistance submitted." };
+}
+
+export async function savePassportNida(_: ActionState, fd: FormData): Promise<ActionState> {
+  const target = staffTarget(fd);
+  const { db } = target ? await requireStaff() : await requireUser();
+  const parsed = nidaNumber().safeParse(fd.get("number") ?? "");
+  if (!parsed.success) return { error: "Enter your 20-digit NIDA number." };
+  const { error } = await db.rpc(
+    "save_passport_nida",
+    target ? { p_user: target, p_number: parsed.data } : { p_number: parsed.data },
+  );
+  if (error?.message === "Passport request unavailable")
+    return { error: "The passport request is no longer collecting documents." };
+  if (error) return { error: "The NIDA number could not be saved. Please try again." };
+  revalidatePath(page);
+  if (target) staffPaths(target).forEach((path) => revalidatePath(path));
+  return { message: "NIDA number saved." };
 }
 
 export async function reviewPassportAssistance(_: ActionState, fd: FormData): Promise<ActionState> {
