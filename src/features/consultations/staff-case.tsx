@@ -50,9 +50,9 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
     throw Error("Consultation details unavailable");
   const form = assessment.lead.eligibility_assessments;
   const phone = form.phone.replace(/\D/g, "");
-  // Advisors have no saved templates to pick from, so they get the plain chat only.
+  // Advisors cannot read saved templates; the built-in library still shows for everyone.
   const templates = admin
-    ? ((await db.from("notification_message_templates").select("id,title,body").order("title")).data ?? [])
+    ? ((await db.from("notification_message_templates").select("id,topic,title,body").order("title")).data ?? [])
     : [];
   const area = admin ? "admin" : "advisor";
   return (
@@ -78,7 +78,7 @@ export async function StaffCase({ id, admin }: { id: string; admin: boolean }) {
           <Link className="text-link" href={`/${area}/leads/${record.lead_id}`}>
             <Text>{"Consultation details"}</Text>
           </Link>
-          <WhatsAppContact phone={phone} templates={templates} />
+          <WhatsAppContact phone={phone} saved={templates} />
           {admin && (
             <Link className="text-link" href={`/admin/notifications?recipient=${id}`}>
               <Text>{"Send notification"}</Text>
