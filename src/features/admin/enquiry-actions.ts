@@ -3,6 +3,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/forms/action-form";
 import { requireStaff } from "@/lib/auth/session";
+import { wakeNotifications } from "@/server/services/notification-delivery";
 
 export async function replyToEnquiry(_: ActionState, fd: FormData): Promise<ActionState> {
   const { db } = await requireStaff(true);
@@ -17,6 +18,8 @@ export async function replyToEnquiry(_: ActionState, fd: FormData): Promise<Acti
   if (error?.message === "Enquiry unavailable")
     return { error: "This enquiry no longer exists. Refresh the inbox." };
   if (error) return { error: "The reply could not be sent. Please try again." };
+  // Fire the email now instead of waiting for the daily cron.
+  wakeNotifications();
   revalidatePath("/admin/enquiries");
   return {
     message:
