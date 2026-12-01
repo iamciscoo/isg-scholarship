@@ -118,11 +118,6 @@ function ComposerForm({
               disabled={locked}
             />
           </label>
-          <p className="notice">
-            <Text>
-              {"Sent by email. If the address belongs to an ISG account, it also appears in their notifications."}
-            </Text>
-          </p>
         </>
       )}
       {audience === "all" ? (

@@ -268,6 +268,10 @@ tr[data-href] td a:focus-visible {
   gap: 8px;
   justify-items: start;
 }
+.enquiry-actions .button {
+  min-width: 84px;
+  justify-content: center;
+}
 .status-pill.attention {
   background: #fdf1d6;
   color: #8a5b00;

@@ -2,6 +2,7 @@ import { Text, DateText } from "@/lib/i18n/workspace-text";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
+import { Button } from "@/components/ui/button";
 import { DeleteForm } from "@/components/forms/delete-form";
 import { deleteContactEnquiry } from "@/features/admin/enquiry-actions";
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -85,12 +86,13 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
                     <td>{<DateText value={row.created_at} />}</td>
                     <td>
                       <div className="enquiry-actions">
-                        <Link
-                          className="text-link"
-                          href={`/admin/notifications?email=${encodeURIComponent(row.email)}&name=${encodeURIComponent(row.name)}`}
-                        >
-                          <Text>{"Reply"}</Text>
-                        </Link>
+                        <Button asChild variant="outline" size="sm">
+                          <Link
+                            href={`/admin/notifications?email=${encodeURIComponent(row.email)}&name=${encodeURIComponent(row.name)}`}
+                          >
+                            <Text>{"Reply"}</Text>
+                          </Link>
+                        </Button>
                         <DeleteForm
                           action={deleteContactEnquiry}
                           id={row.id}
