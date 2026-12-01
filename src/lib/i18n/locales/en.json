@@ -162,9 +162,13 @@
     "destinationLabel": "Start with a destination",
     "destinations": [
       "Russia",
-      "United Kingdom",
       "Germany",
-      "Canada"
+      "China",
+      "India",
+      "Japan",
+      "Belgium",
+      "Poland",
+      "Sweden"
     ]
   },
   "faqs": [

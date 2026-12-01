@@ -162,9 +162,13 @@
     "destinationLabel": "Choisissez une destination",
     "destinations": [
       "Russie",
-      "Royaume-Uni",
       "Allemagne",
-      "Canada"
+      "Chine",
+      "Inde",
+      "Japon",
+      "Belgique",
+      "Pologne",
+      "Suède"
     ]
   },
   "faqs": [
