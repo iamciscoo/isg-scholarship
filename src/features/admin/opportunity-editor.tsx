@@ -5,7 +5,7 @@ import { savePromotion } from "./opportunity-actions";
 import { ApprovedImagePicker } from "./approved-image-picker";
 import { getEditorMarketingImages } from "@/server/repositories/marketing-images";
 import { DestinationSelect } from "@/features/consultations/destination-select";
-import { programmeDestinations } from "@/config/programme-destinations";
+import { recruitmentDestinations } from "@/config/programme-destinations";
 import { programmeFields } from "@/config/programme-areas";
 import { studyLevels } from "@/lib/validation/assessment";
 import type { Programme } from "@/lib/programmes";
@@ -52,7 +52,7 @@ export async function ProgrammeEditor({ value }: { value?: Programme }) {
           label="Destinations"
           name="destinations"
           multiple
-          options={[...new Set([...(value?.destinations || []), ...programmeDestinations])]}
+          options={[...new Set([...(value?.destinations || []), ...recruitmentDestinations])]}
           defaultValue={value?.destinations || []}
         />
       </div>

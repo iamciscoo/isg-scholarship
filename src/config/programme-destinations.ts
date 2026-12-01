@@ -1,5 +1,5 @@
 /** Countries ISG recruits into today; the programme picker offers only these. */
-export const programmeDestinations = [
+export const recruitmentDestinations = [
   "Russia",
   "Germany",
   "China",
