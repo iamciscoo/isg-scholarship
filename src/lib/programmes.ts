@@ -10,7 +10,14 @@ export type Programme = {
   image: string;
   published: boolean;
 };
-export const programmeDestinations = (rows: Pick<Programme, "destinations">[]) =>
+/** Display-only random order; pickers keep the sorted list. */
+export const shuffleDestinations = (names: string[]) =>
+  names
+    .map((name) => [Math.random(), name] as const)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, name]) => name);
+
+export const programmeDestinations = (rows: { destinations: string[] }[]) =>
   [...new Set(rows.flatMap((row) => row.destinations))].sort((a, b) => a.localeCompare(b));
 
 export function filterProgrammes(

@@ -21,7 +21,7 @@ import { Leaders } from "@/components/public/leaders";
 import { UniversityLife } from "@/components/public/university-life";
 import { getHomepageImage } from "@/server/repositories/marketing-images";
 import { getPublishedProgrammes } from "@/server/repositories/programmes";
-import { programmeDestinations } from "@/lib/programmes";
+import { programmeDestinations, shuffleDestinations } from "@/lib/programmes";
 import { DestinationFlag } from "@/features/consultations/destination-select";
 import { countryCodeForName } from "@/lib/countries";
 import { DestinationCarousel } from "@/components/public/destination-carousel";
@@ -34,8 +34,8 @@ export default async function Home() {
     getPublishedProgrammes(),
     getLocale(),
   ]);
-  // Shuffled per render so the carousel order differs on every load.
-  const availableDestinations = programmeDestinations(programmes).sort(() => Math.random() - 0.5);
+  // Random order per request, so the carousel differs on every load.
+  const availableDestinations = shuffleDestinations(programmeDestinations(programmes));
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   const destinationName = (name: string) => {
     const code = countryCodeForName(name);
