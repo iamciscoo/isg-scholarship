@@ -43,7 +43,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
             </p>
           </div>
         ) : (
-          <div className="table-scroll">
+          <div className="table-scroll desktop-case-table enquiry-table">
             <table className="inbox-table">
               <thead>
                 <tr>
@@ -106,6 +106,49 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
               </tbody>
             </table>
           </div>
+        )}
+        {!!data?.length && (
+          <ol className="mobile-case-list enquiry-cards">
+            {data.map((row) => (
+              <li className="enquiry-card" key={row.id}>
+                <div className="enquiry-card-top">
+                  <h2>{row.name}</h2>
+                  <span className="status-pill">{row.topic}</span>
+                </div>
+                <p className="enquiry-card-message">{row.message}</p>
+                <div className="enquiry-card-meta">
+                  <a href={`mailto:${row.email}`}>{row.email}</a>
+                  {row.whatsapp && (
+                    <a
+                      href={`https://wa.me/${row.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Text>{"WhatsApp"}</Text> {row.whatsapp}
+                    </a>
+                  )}
+                </div>
+                <div className="enquiry-card-footer">
+                  <DateText value={row.created_at} />
+                  <div className="enquiry-card-actions">
+                    <Button asChild variant="outline" size="sm">
+                      <Link
+                        href={`/admin/notifications?email=${encodeURIComponent(row.email)}&name=${encodeURIComponent(row.name)}`}
+                      >
+                        <Text>{"Reply"}</Text>
+                      </Link>
+                    </Button>
+                    <DeleteForm
+                      action={deleteContactEnquiry}
+                      id={row.id}
+                      label="Delete"
+                      confirm={`Delete the enquiry from ${row.name}? This cannot be undone.`}
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         )}
         <div className="pagination">
           <span>

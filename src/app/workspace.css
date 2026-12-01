@@ -107,34 +107,6 @@
 .table-scroll {
   overflow-x: auto;
 }
-@media (max-width: 700px) {
-  .inbox-table thead {
-    display: none;
-  }
-  .inbox-table,
-  .inbox-table tbody,
-  .inbox-table tr,
-  .inbox-table td {
-    display: block;
-    width: 100%;
-  }
-  .inbox-table tr {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .inbox-table tr:first-child {
-    padding-top: 0;
-  }
-  .inbox-table td {
-    padding: 2px 0;
-    border: 0;
-    min-width: 0;
-  }
-  .inbox-table td a {
-    word-break: normal;
-    white-space: nowrap;
-  }
-}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -267,6 +239,100 @@ tr[data-href] td a:focus-visible {
   display: grid;
   gap: 8px;
   justify-items: start;
+}
+/* Phone layout: one enquiry per card, actions side by side at the bottom. */
+@media (max-width: 700px) {
+  /* Below this width the table is too cramped: cards carry the inbox. */
+  .enquiry-table {
+    display: none;
+  }
+  .enquiry-cards {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+.enquiry-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.enquiry-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.enquiry-card-top h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+.enquiry-card-top .status-pill {
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 4px 9px;
+}
+.enquiry-card-message {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.enquiry-card-meta {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.enquiry-card-meta a {
+  color: var(--navy);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.enquiry-card-footer {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.enquiry-card-footer time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.enquiry-card-actions {
+  display: flex;
+  gap: 8px;
+}
+.enquiry-card-actions > * {
+  flex: 1 1 0;
+}
+.enquiry-card-actions .button {
+  width: 100%;
+  min-height: 42px;
+  transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.enquiry-card-actions .button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .enquiry-card-actions .button:hover {
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-card-actions .button {
+    transition: none;
+  }
 }
 .enquiry-actions .button {
   min-width: 84px;
