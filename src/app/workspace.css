@@ -246,7 +246,7 @@ tr[data-href] td a:focus-visible {
   .enquiry-table {
     display: none;
   }
-  .enquiry-cards {
+  ol.enquiry-cards {
     display: grid;
     gap: 12px;
     list-style: none;
