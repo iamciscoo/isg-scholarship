@@ -34,7 +34,8 @@ export default async function Home() {
     getPublishedProgrammes(),
     getLocale(),
   ]);
-  const availableDestinations = programmeDestinations(programmes);
+  // Shuffled per render so the carousel order differs on every load.
+  const availableDestinations = programmeDestinations(programmes).sort(() => Math.random() - 0.5);
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   const destinationName = (name: string) => {
     const code = countryCodeForName(name);
