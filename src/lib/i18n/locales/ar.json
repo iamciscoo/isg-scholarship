@@ -1218,6 +1218,16 @@
     "A template with this title already exists.": "يوجد بالفعل قالب بهذا العنوان.",
     "The template could not be saved. Please try again.": "تعذر حفظ القالب. حاول مرة أخرى.",
     "The selected template could not be loaded. Please try again.": "تعذر تحميل القالب المحدد. حاول مرة أخرى.",
-    "e.g. Russia, Germany, China": "مثل روسيا وألمانيا والصين"
+    "e.g. Russia, Germany, China": "مثل روسيا وألمانيا والصين",
+    "Reply": "رد",
+    "Your reply": "ردّك",
+    "Send reply": "إرسال الرد",
+    "Replied": "تم الرد",
+    "It goes to their ISG account if they have one, and by email either way.": "تصل إلى حسابهم في ISG إن كان لديهم، وبالبريد الإلكتروني في كل الأحوال.",
+    "Write a reply of 5 to 2,000 characters.": "اكتب ردًا من 5 إلى 2000 حرف.",
+    "This enquiry no longer exists. Refresh the inbox.": "لم يعد هذا الاستفسار موجودًا. حدّث صندوق الوارد.",
+    "The reply could not be sent. Please try again.": "تعذّر إرسال الرد. حاول مرة أخرى.",
+    "Reply sent by email.": "تم إرسال الرد بالبريد الإلكتروني.",
+    "Reply sent to their ISG account and by email.": "تم إرسال الرد إلى حسابهم في ISG وبالبريد الإلكتروني."
   }
 }

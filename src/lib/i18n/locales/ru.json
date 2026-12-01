@@ -1218,6 +1218,16 @@
     "A template with this title already exists.": "Шаблон с таким заголовком уже существует.",
     "The template could not be saved. Please try again.": "Не удалось сохранить шаблон. Попробуйте ещё раз.",
     "The selected template could not be loaded. Please try again.": "Не удалось загрузить выбранный шаблон. Попробуйте ещё раз.",
-    "e.g. Russia, Germany, China": "Например: Россия, Германия, Китай"
+    "e.g. Russia, Germany, China": "Например: Россия, Германия, Китай",
+    "Reply": "Ответить",
+    "Your reply": "Ваш ответ",
+    "Send reply": "Отправить ответ",
+    "Replied": "Отвечено",
+    "It goes to their ISG account if they have one, and by email either way.": "Ответ придёт в их аккаунт ISG, если он есть, и в любом случае по email.",
+    "Write a reply of 5 to 2,000 characters.": "Напишите ответ длиной от 5 до 2000 символов.",
+    "This enquiry no longer exists. Refresh the inbox.": "Этого обращения больше нет. Обновите входящие.",
+    "The reply could not be sent. Please try again.": "Не удалось отправить ответ. Попробуйте ещё раз.",
+    "Reply sent by email.": "Ответ отправлен по email.",
+    "Reply sent to their ISG account and by email.": "Ответ отправлен в их аккаунт ISG и по email."
   }
 }

@@ -1218,6 +1218,16 @@
     "A template with this title already exists.": "Tayari kuna kiolezo chenye kichwa hiki.",
     "The template could not be saved. Please try again.": "Kiolezo hakikuweza kuhifadhiwa. Jaribu tena.",
     "The selected template could not be loaded. Please try again.": "Kiolezo kilichochaguliwa hakikuweza kufunguka. Jaribu tena.",
-    "e.g. Russia, Germany, China": "mf. Urusi, Ujerumani, China"
+    "e.g. Russia, Germany, China": "mf. Urusi, Ujerumani, China",
+    "Reply": "Jibu",
+    "Your reply": "Jibu lako",
+    "Send reply": "Tuma jibu",
+    "Replied": "Imejibiwa",
+    "It goes to their ISG account if they have one, and by email either way.": "Hufika kwenye akaunti yao ya ISG wakiwa nayo, na kwa barua pepe kila hali.",
+    "Write a reply of 5 to 2,000 characters.": "Andika jibu la herufi 5 hadi 2,000.",
+    "This enquiry no longer exists. Refresh the inbox.": "Ombi hili halipo tena. Onyesha upya kikasha.",
+    "The reply could not be sent. Please try again.": "Jibu halikuweza kutumwa. Jaribu tena.",
+    "Reply sent by email.": "Jibu limetumwa kwa barua pepe.",
+    "Reply sent to their ISG account and by email.": "Jibu limetumwa kwenye akaunti yao ya ISG na kwa barua pepe."
   }
 }

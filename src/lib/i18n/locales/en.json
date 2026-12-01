@@ -1218,6 +1218,16 @@
     "A template with this title already exists.": "A template with this title already exists.",
     "The template could not be saved. Please try again.": "The template could not be saved. Please try again.",
     "The selected template could not be loaded. Please try again.": "The selected template could not be loaded. Please try again.",
-    "e.g. Russia, Germany, China": "e.g. Russia, Germany, China"
+    "e.g. Russia, Germany, China": "e.g. Russia, Germany, China",
+    "Reply": "Reply",
+    "Your reply": "Your reply",
+    "Send reply": "Send reply",
+    "Replied": "Replied",
+    "It goes to their ISG account if they have one, and by email either way.": "It goes to their ISG account if they have one, and by email either way.",
+    "Write a reply of 5 to 2,000 characters.": "Write a reply of 5 to 2,000 characters.",
+    "This enquiry no longer exists. Refresh the inbox.": "This enquiry no longer exists. Refresh the inbox.",
+    "The reply could not be sent. Please try again.": "The reply could not be sent. Please try again.",
+    "Reply sent by email.": "Reply sent by email.",
+    "Reply sent to their ISG account and by email.": "Reply sent to their ISG account and by email."
   }
 }

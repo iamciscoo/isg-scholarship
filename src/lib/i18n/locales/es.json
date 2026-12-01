@@ -1218,6 +1218,16 @@
     "A template with this title already exists.": "Ya existe una plantilla con ese título.",
     "The template could not be saved. Please try again.": "No se pudo guardar la plantilla. Inténtalo de nuevo.",
     "The selected template could not be loaded. Please try again.": "No se pudo cargar la plantilla seleccionada. Inténtalo de nuevo.",
-    "e.g. Russia, Germany, China": "Ej.: Rusia, Alemania, China"
+    "e.g. Russia, Germany, China": "Ej.: Rusia, Alemania, China",
+    "Reply": "Responder",
+    "Your reply": "Tu respuesta",
+    "Send reply": "Enviar respuesta",
+    "Replied": "Respondido",
+    "It goes to their ISG account if they have one, and by email either way.": "Llega a su cuenta ISG si tienen una, y por correo electrónico en todo caso.",
+    "Write a reply of 5 to 2,000 characters.": "Escribe una respuesta de 5 a 2.000 caracteres.",
+    "This enquiry no longer exists. Refresh the inbox.": "Esta consulta ya no existe. Actualiza la bandeja.",
+    "The reply could not be sent. Please try again.": "No se pudo enviar la respuesta. Inténtalo de nuevo.",
+    "Reply sent by email.": "Respuesta enviada por correo.",
+    "Reply sent to their ISG account and by email.": "Respuesta enviada a su cuenta ISG y por correo."
   }
 }
