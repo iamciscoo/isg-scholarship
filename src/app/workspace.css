@@ -55,6 +55,8 @@
 }
 .workspace-content {
   padding: 36px;
+  /* Clearance so the floating WhatsApp button never sits on the last row. */
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   max-width: 1440px;
 }
 .workspace-content h1 {
