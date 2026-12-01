@@ -894,7 +894,6 @@
     "Preferred academic fields": "Domaines d’études souhaités",
     "e.g. Medicine, Telecom, Business": "ex. Médecine, télécoms, commerce",
     "Preferred destinations (optional)": "Destinations souhaitées (facultatif)",
-    "e.g. Russia, England, Canada": "ex. Russie, Angleterre, Canada",
     "Intended intake": "Rentrée souhaitée",
     "Next available intake": "Prochaine rentrée disponible",
     "2029 or later": "2029 ou après",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "Choisissez un titre de modèle inédit d’au moins 3 caractères.",
     "A template with this title already exists.": "Un modèle porte déjà ce titre.",
     "The template could not be saved. Please try again.": "Impossible d’enregistrer le modèle. Réessayez.",
-    "The selected template could not be loaded. Please try again.": "Impossible de charger le modèle sélectionné. Réessayez."
+    "The selected template could not be loaded. Please try again.": "Impossible de charger le modèle sélectionné. Réessayez.",
+    "e.g. Russia, Germany, China": "ex. Russie, Allemagne, Chine"
   }
 }

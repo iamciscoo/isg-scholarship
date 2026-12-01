@@ -894,7 +894,6 @@
     "Preferred academic fields": "Nyanja za masomo unazopenda",
     "e.g. Medicine, Telecom, Business": "mf. Udaktari, Mawasiliano, Biashara",
     "Preferred destinations (optional)": "Nchi unazopenda (si lazima)",
-    "e.g. Russia, England, Canada": "mf. Urusi, Uingereza, Kanada",
     "Intended intake": "Muda unaokusudia kuanza",
     "Next available intake": "Muhula unaofuata unaopatikana",
     "2029 or later": "2029 au baadaye",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "Chagua kichwa cha kipekee chenye angalau herufi 3.",
     "A template with this title already exists.": "Tayari kuna kiolezo chenye kichwa hiki.",
     "The template could not be saved. Please try again.": "Kiolezo hakikuweza kuhifadhiwa. Jaribu tena.",
-    "The selected template could not be loaded. Please try again.": "Kiolezo kilichochaguliwa hakikuweza kufunguka. Jaribu tena."
+    "The selected template could not be loaded. Please try again.": "Kiolezo kilichochaguliwa hakikuweza kufunguka. Jaribu tena.",
+    "e.g. Russia, Germany, China": "mf. Urusi, Ujerumani, China"
   }
 }

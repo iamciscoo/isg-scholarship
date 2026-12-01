@@ -894,7 +894,6 @@
     "Preferred academic fields": "المجالات الأكاديمية المفضلة",
     "e.g. Medicine, Telecom, Business": "مثل الطب والاتصالات والأعمال",
     "Preferred destinations (optional)": "الوجهات المفضلة (اختياري)",
-    "e.g. Russia, England, Canada": "مثل روسيا وإنجلترا وكندا",
     "Intended intake": "موعد الالتحاق المطلوب",
     "Next available intake": "أقرب موعد التحاق متاح",
     "2029 or later": "2029 أو لاحقًا",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "اختر عنوانًا فريدًا للقالب من 3 أحرف على الأقل.",
     "A template with this title already exists.": "يوجد بالفعل قالب بهذا العنوان.",
     "The template could not be saved. Please try again.": "تعذر حفظ القالب. حاول مرة أخرى.",
-    "The selected template could not be loaded. Please try again.": "تعذر تحميل القالب المحدد. حاول مرة أخرى."
+    "The selected template could not be loaded. Please try again.": "تعذر تحميل القالب المحدد. حاول مرة أخرى.",
+    "e.g. Russia, Germany, China": "مثل روسيا وألمانيا والصين"
   }
 }

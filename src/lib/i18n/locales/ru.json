@@ -894,7 +894,6 @@
     "Preferred academic fields": "Предпочитаемые направления",
     "e.g. Medicine, Telecom, Business": "Например: медицина, связь, бизнес",
     "Preferred destinations (optional)": "Предпочитаемые страны (необязательно)",
-    "e.g. Russia, England, Canada": "Например: Россия, Англия, Канада",
     "Intended intake": "Желаемый срок поступления",
     "Next available intake": "Ближайший доступный набор",
     "2029 or later": "2029 или позднее",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "Выберите уникальный заголовок шаблона длиной не менее 3 символов.",
     "A template with this title already exists.": "Шаблон с таким заголовком уже существует.",
     "The template could not be saved. Please try again.": "Не удалось сохранить шаблон. Попробуйте ещё раз.",
-    "The selected template could not be loaded. Please try again.": "Не удалось загрузить выбранный шаблон. Попробуйте ещё раз."
+    "The selected template could not be loaded. Please try again.": "Не удалось загрузить выбранный шаблон. Попробуйте ещё раз.",
+    "e.g. Russia, Germany, China": "Например: Россия, Германия, Китай"
   }
 }

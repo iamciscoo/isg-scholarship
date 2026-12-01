@@ -894,7 +894,6 @@
     "Preferred academic fields": "Campos académicos preferidos",
     "e.g. Medicine, Telecom, Business": "Ej.: Medicina, Telecomunicaciones, Negocios",
     "Preferred destinations (optional)": "Destinos preferidos (opcional)",
-    "e.g. Russia, England, Canada": "Ej.: Rusia, Inglaterra, Canadá",
     "Intended intake": "Convocatoria prevista",
     "Next available intake": "Próxima convocatoria disponible",
     "2029 or later": "2029 o después",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "Elige un título de plantilla único de al menos 3 caracteres.",
     "A template with this title already exists.": "Ya existe una plantilla con ese título.",
     "The template could not be saved. Please try again.": "No se pudo guardar la plantilla. Inténtalo de nuevo.",
-    "The selected template could not be loaded. Please try again.": "No se pudo cargar la plantilla seleccionada. Inténtalo de nuevo."
+    "The selected template could not be loaded. Please try again.": "No se pudo cargar la plantilla seleccionada. Inténtalo de nuevo.",
+    "e.g. Russia, Germany, China": "Ej.: Rusia, Alemania, China"
   }
 }

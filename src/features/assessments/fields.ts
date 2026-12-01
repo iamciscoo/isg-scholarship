@@ -51,7 +51,7 @@ export const steps: AssessmentField[][] = [
     {
       name: "destinations",
       label: "Preferred destinations (optional)",
-      help: "e.g. Russia, England, Canada",
+      help: "e.g. Russia, Germany, China",
     },
     {
       name: "intake",

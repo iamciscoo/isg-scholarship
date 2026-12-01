@@ -894,7 +894,6 @@
     "Preferred academic fields": "Preferred academic fields",
     "e.g. Medicine, Telecom, Business": "e.g. Medicine, Telecom, Business",
     "Preferred destinations (optional)": "Preferred destinations (optional)",
-    "e.g. Russia, England, Canada": "e.g. Russia, England, Canada",
     "Intended intake": "Intended intake",
     "Next available intake": "Next available intake",
     "2029 or later": "2029 or later",
@@ -1214,6 +1213,7 @@
     "Choose a unique template title with at least 3 characters.": "Choose a unique template title with at least 3 characters.",
     "A template with this title already exists.": "A template with this title already exists.",
     "The template could not be saved. Please try again.": "The template could not be saved. Please try again.",
-    "The selected template could not be loaded. Please try again.": "The selected template could not be loaded. Please try again."
+    "The selected template could not be loaded. Please try again.": "The selected template could not be loaded. Please try again.",
+    "e.g. Russia, Germany, China": "e.g. Russia, Germany, China"
   }
 }
