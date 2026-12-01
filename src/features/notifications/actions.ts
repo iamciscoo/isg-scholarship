@@ -15,8 +15,9 @@ export async function publishNotification(
       template: z.string().min(1).max(64),
       title: z.string().trim().min(3).max(120).optional(),
       body: z.string().trim().min(5).max(2000),
-      audience: z.enum(["single", "all"]),
+      audience: z.enum(["single", "all", "email"]),
       recipient: z.union([z.literal(""), z.uuid()]),
+      address: z.string().trim().email().optional(),
       request: z.uuid(),
       email: z.literal("on").optional(),
     })
@@ -33,8 +34,27 @@ export async function publishNotification(
   }
   const title = p.template === "custom" ? p.title : template?.title;
   if (!title || (p.audience === "single" && !p.recipient)) return invalid;
+  if (p.audience === "email" && !p.address) return invalid;
   if (template && hasTemplatePlaceholders(p.body))
     return { error: "Replace the bracketed details before publishing." };
+
+  if (p.audience === "email") {
+    const { data, error } = await db.rpc("publish_email_notification", {
+      p_email: p.address,
+      p_title: title,
+      p_body: p.body,
+    });
+    if (error) return { error: "The email could not be sent. Check the address and try again." };
+    wakeNotifications();
+    revalidatePath("/admin/notifications");
+    return {
+      publishedAt: Date.now(),
+      message:
+        (data as { channel?: string } | null)?.channel === "account"
+          ? "Email sent. It also appears in their ISG notifications."
+          : "Email sent.",
+    };
+  }
 
   const { error } = await db.rpc("publish_account_notification", {
     p_title: title,

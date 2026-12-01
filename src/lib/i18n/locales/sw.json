@@ -1228,6 +1228,10 @@
     "This enquiry no longer exists. Refresh the inbox.": "Ombi hili halipo tena. Onyesha upya kikasha.",
     "The reply could not be sent. Please try again.": "Jibu halikuweza kutumwa. Jaribu tena.",
     "Reply sent by email.": "Jibu limetumwa kwa barua pepe.",
-    "Reply sent to their ISG account and by email.": "Jibu limetumwa kwenye akaunti yao ya ISG na kwa barua pepe."
+    "Reply sent to their ISG account and by email.": "Jibu limetumwa kwenye akaunti yao ya ISG na kwa barua pepe.",
+    "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.": "Hutumwa kwa barua pepe. Kama anwani ni ya akaunti ya ISG, pia huonekana kwenye arifa zao.",
+    "The email could not be sent. Check the address and try again.": "Barua pepe haikuweza kutumwa. Angalia anwani na ujaribu tena.",
+    "Email sent.": "Barua pepe imetumwa.",
+    "Email sent. It also appears in their ISG notifications.": "Barua pepe imetumwa. Pia inaonekana kwenye arifa zao za ISG."
   }
 }

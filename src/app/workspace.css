@@ -268,38 +268,6 @@ tr[data-href] td a:focus-visible {
   gap: 8px;
   justify-items: start;
 }
-.enquiry-reply {
-  position: relative;
-}
-.enquiry-reply > summary {
-  cursor: pointer;
-  list-style: none;
-}
-.enquiry-reply > summary::-webkit-details-marker {
-  display: none;
-}
-/* The reply box floats out of the narrow actions column. */
-.enquiry-reply .form-stack {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 6px);
-  right: 0;
-  width: min(340px, 76vw);
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 16px 34px rgb(15 32 60 / 14%);
-}
-@media (max-width: 700px) {
-  .enquiry-reply .form-stack {
-    position: static;
-    width: 100%;
-    padding: 12px 0 0;
-    border: 0;
-    box-shadow: none;
-  }
-}
 .status-pill.attention {
   background: #fdf1d6;
   color: #8a5b00;

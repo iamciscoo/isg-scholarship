@@ -1228,6 +1228,10 @@
     "This enquiry no longer exists. Refresh the inbox.": "Этого обращения больше нет. Обновите входящие.",
     "The reply could not be sent. Please try again.": "Не удалось отправить ответ. Попробуйте ещё раз.",
     "Reply sent by email.": "Ответ отправлен по email.",
-    "Reply sent to their ISG account and by email.": "Ответ отправлен в их аккаунт ISG и по email."
+    "Reply sent to their ISG account and by email.": "Ответ отправлен в их аккаунт ISG и по email.",
+    "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.": "Отправляется по email. Если адрес принадлежит аккаунту ISG, сообщение появится и в уведомлениях.",
+    "The email could not be sent. Check the address and try again.": "Не удалось отправить email. Проверьте адрес и попробуйте снова.",
+    "Email sent.": "Email отправлен.",
+    "Email sent. It also appears in their ISG notifications.": "Email отправлен. Сообщение также появилось в их уведомлениях ISG."
   }
 }

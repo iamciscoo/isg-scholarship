@@ -1228,6 +1228,10 @@
     "This enquiry no longer exists. Refresh the inbox.": "This enquiry no longer exists. Refresh the inbox.",
     "The reply could not be sent. Please try again.": "The reply could not be sent. Please try again.",
     "Reply sent by email.": "Reply sent by email.",
-    "Reply sent to their ISG account and by email.": "Reply sent to their ISG account and by email."
+    "Reply sent to their ISG account and by email.": "Reply sent to their ISG account and by email.",
+    "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.": "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.",
+    "The email could not be sent. Check the address and try again.": "The email could not be sent. Check the address and try again.",
+    "Email sent.": "Email sent.",
+    "Email sent. It also appears in their ISG notifications.": "Email sent. It also appears in their ISG notifications."
   }
 }

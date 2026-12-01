@@ -41,6 +41,10 @@ export default async function Notifications({
   const preset = z.uuid().safeParse(typeof query.recipient === "string" ? query.recipient : "").success
     ? (query.recipient as string)
     : undefined;
+  const presetEmail = z
+    .string()
+    .email()
+    .safeParse(typeof query.email === "string" ? query.email.trim() : "").data;
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const topic = isNotificationTopic(query.type) ? query.type : "";
   const source = isNotificationSource(query.source) ? query.source : "";
@@ -106,6 +110,7 @@ export default async function Notifications({
             key={composerKey}
             requestId={randomUUID()}
             initialRecipient={preset}
+            initialEmail={presetEmail}
           />
           <TemplateGroupEditor groups={groups} />
         </section>

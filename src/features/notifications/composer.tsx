@@ -16,6 +16,7 @@ type ComposerProps = {
   groups: NotificationGroupTitles;
   requestId: string;
   initialRecipient?: string;
+  initialEmail?: string;
 };
 
 export function NotificationComposer(props: ComposerProps) {
@@ -32,6 +33,7 @@ function ComposerForm({
   groups,
   requestId,
   initialRecipient,
+  initialEmail,
   state,
   action,
   pending,
@@ -43,7 +45,8 @@ function ComposerForm({
   const translate = useWorkspaceText();
   const topicId = useId();
   const [request] = useState(requestId);
-  const [audience, setAudience] = useState("single");
+  const [audience, setAudience] = useState(initialEmail ? "email" : "single");
+  const [email, setEmail] = useState(initialEmail ?? "");
   const [recipient, setRecipient] = useState(initialRecipient ?? "");
   const [titleChoice, setTitleChoice] = useState("");
   const [customTitle, setCustomTitle] = useState("");
@@ -96,8 +99,32 @@ function ComposerForm({
           <option value="all">
             <Text>{"All active accounts"}</Text>
           </option>
+          <option value="email">
+            <Text>{"Email address"}</Text>
+          </option>
         </select>
       </label>
+      {audience === "email" && (
+        <>
+          <input type="hidden" name="recipient" value="" />
+          <label>
+            <Text>{"Email address"}</Text>
+            <input
+              name="address"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={locked}
+            />
+          </label>
+          <p className="notice">
+            <Text>
+              {"Sent by email. If the address belongs to an ISG account, it also appears in their notifications."}
+            </Text>
+          </p>
+        </>
+      )}
       {audience === "all" ? (
         <>
           <input type="hidden" name="recipient" value="" />
@@ -212,7 +239,11 @@ function ComposerForm({
           {translate(state.message)}
         </p>
       )}
-      <Button disabled={locked || !titleChoice || needsDetails || (audience === "single" && !recipient)}>
+      <Button
+        disabled={
+          locked || !titleChoice || needsDetails || (audience === "single" && !recipient)
+        }
+      >
         {pending ? (
           <>
             <Text>{"Publishing"}</Text>

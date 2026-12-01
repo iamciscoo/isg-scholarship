@@ -1228,6 +1228,10 @@
     "This enquiry no longer exists. Refresh the inbox.": "Cette demande n’existe plus. Actualisez la boîte de réception.",
     "The reply could not be sent. Please try again.": "La réponse n’a pas pu être envoyée. Réessayez.",
     "Reply sent by email.": "Réponse envoyée par e-mail.",
-    "Reply sent to their ISG account and by email.": "Réponse envoyée dans leur compte ISG et par e-mail."
+    "Reply sent to their ISG account and by email.": "Réponse envoyée dans leur compte ISG et par e-mail.",
+    "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.": "Envoyé par e-mail. Si l’adresse appartient à un compte ISG, le message apparaît aussi dans ses notifications.",
+    "The email could not be sent. Check the address and try again.": "L’e-mail n’a pas pu être envoyé. Vérifiez l’adresse et réessayez.",
+    "Email sent.": "E-mail envoyé.",
+    "Email sent. It also appears in their ISG notifications.": "E-mail envoyé. Il apparaît aussi dans leurs notifications ISG."
   }
 }

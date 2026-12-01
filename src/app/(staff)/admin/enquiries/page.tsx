@@ -3,14 +3,13 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth/session";
 import { Workspace } from "@/components/layout/workspace";
 import { DeleteForm } from "@/components/forms/delete-form";
-import { ActionForm } from "@/components/forms/action-form";
-import { deleteContactEnquiry, replyToEnquiry } from "@/features/admin/enquiry-actions";
+import { deleteContactEnquiry } from "@/features/admin/enquiry-actions";
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { db, user, role } = await requireStaff(true);
   const page = Math.min(10000, Math.max(1, Number.parseInt((await searchParams).page || "1", 10) || 1));
   const { data, error, count } = await db
     .from("contact_enquiries")
-    .select("id,name,email,whatsapp,topic,message,created_at,replied_at", { count: "exact" })
+    .select("id,name,email,whatsapp,topic,message,created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * 20, page * 20 - 1);
   return (
@@ -86,28 +85,12 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
                     <td>{<DateText value={row.created_at} />}</td>
                     <td>
                       <div className="enquiry-actions">
-                        <details className="enquiry-reply">
-                          <summary className="text-link">
-                            <Text>{"Reply"}</Text>
-                          </summary>
-                          <ActionForm action={replyToEnquiry} label="Send reply" trackChanges={false}>
-                            <input type="hidden" name="id" value={row.id} />
-                            <label>
-                              <Text>{"Your reply"}</Text>
-                              <textarea name="body" rows={5} minLength={5} maxLength={2000} required />
-                            </label>
-                            <p className="field-help">
-                              <Text>
-                                {"It goes to their ISG account if they have one, and by email either way."}
-                              </Text>
-                            </p>
-                          </ActionForm>
-                        </details>
-                        {row.replied_at && (
-                          <span className="status-pill confirmed">
-                            <Text>{"Replied"}</Text>
-                          </span>
-                        )}
+                        <Link
+                          className="text-link"
+                          href={`/admin/notifications?email=${encodeURIComponent(row.email)}&name=${encodeURIComponent(row.name)}`}
+                        >
+                          <Text>{"Reply"}</Text>
+                        </Link>
                         <DeleteForm
                           action={deleteContactEnquiry}
                           id={row.id}

@@ -1228,6 +1228,10 @@
     "This enquiry no longer exists. Refresh the inbox.": "لم يعد هذا الاستفسار موجودًا. حدّث صندوق الوارد.",
     "The reply could not be sent. Please try again.": "تعذّر إرسال الرد. حاول مرة أخرى.",
     "Reply sent by email.": "تم إرسال الرد بالبريد الإلكتروني.",
-    "Reply sent to their ISG account and by email.": "تم إرسال الرد إلى حسابهم في ISG وبالبريد الإلكتروني."
+    "Reply sent to their ISG account and by email.": "تم إرسال الرد إلى حسابهم في ISG وبالبريد الإلكتروني.",
+    "Sent by email. If the address belongs to an ISG account, it also appears in their notifications.": "يُرسل بالبريد الإلكتروني. وإذا كان العنوان يخص حساب ISG فسيظهر أيضًا في إشعاراتهم.",
+    "The email could not be sent. Check the address and try again.": "تعذّر إرسال البريد. تحقق من العنوان وحاول مرة أخرى.",
+    "Email sent.": "تم إرسال البريد.",
+    "Email sent. It also appears in their ISG notifications.": "تم إرسال البريد. ويظهر أيضًا في إشعاراتهم في ISG."
   }
 }
