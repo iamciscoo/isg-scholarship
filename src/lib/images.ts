@@ -45,6 +45,9 @@ export async function prepareImage(file: File): Promise<File> {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
     if (!blob) throw new Error("encode");
     return new File([blob], file.name.replace(/\.(heic|heif)$/i, ".jpg"), { type: "image/jpeg" });
+  } catch {
+    // Browsers that cannot decode HEIC hand the file over as-is for the server to judge.
+    return file;
   } finally {
     URL.revokeObjectURL(url);
   }

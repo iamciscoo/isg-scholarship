@@ -84,7 +84,6 @@ export async function PassportAssistance({
                   category={category}
                   label={label}
                   applicant={staff ? user : undefined}
-                  imageOnly={category === "passport_photo"}
                   replacement={Boolean(file)}
                 />
               )}

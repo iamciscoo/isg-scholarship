@@ -83,7 +83,6 @@ export function FileUpload({
   applicant,
   multiple = false,
   label = labels[kind],
-  imageOnly = false,
   replacement = false,
 }: {
   kind: CaseUploadKind;
@@ -92,7 +91,6 @@ export function FileUpload({
   applicant?: string;
   multiple?: boolean;
   label?: string;
-  imageOnly?: boolean;
   replacement?: boolean;
 }) {
   const translate = useWorkspaceText();
@@ -173,7 +171,7 @@ export function FileUpload({
           ref={ref}
           name="file"
           type="file"
-          accept={`image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif${imageOnly ? "" : ",application/pdf,.pdf"}`}
+          accept="image/*,application/pdf,.pdf,.heic,.heif"
           multiple={canSelectMultiple}
           aria-label={kind === "support" ? translate(label) : undefined}
           aria-describedby={detailsId}
@@ -192,7 +190,7 @@ export function FileUpload({
         </span>
       </label>
       <p id={detailsId} className="field-help">
-        <Text>{imageOnly ? "Images up to 4 MB after compression." : "PDFs up to 5 MB. Images up to 4 MB after compression."}</Text>
+        <Text>{"PDFs up to 5 MB. Images up to 4 MB after compression."}</Text>
       </p>
       {errors.length > 0 && (
         <div role="alert" className="field-error break-words">

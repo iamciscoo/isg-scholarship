@@ -34,6 +34,13 @@ it("decodes and re-encodes image content rather than trusting its name or MIME",
     ),
   ).rejects.toThrow("could not be read");
 });
+it("accepts image formats beyond JPEG, PNG and WebP", async () => {
+  const gif = await sharp({ create: { width: 8, height: 8, channels: 3, background: "white" } })
+    .gif()
+    .toBuffer();
+  const result = await validateCaseFile(new File([new Uint8Array(gif)], "photo.gif", { type: "image/gif" }));
+  expect(result.mime).toBe("image/webp");
+});
 it("rebuilds a readable multi-page PDF without a scanner and strips interactive objects", async () => {
   vi.stubEnv("CLAMAV_HOST", "");
   const pdf = await makePdf(2);

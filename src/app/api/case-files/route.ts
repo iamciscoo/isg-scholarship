@@ -97,7 +97,6 @@ export async function POST(request: Request) {
         .select("status").eq("user_id", owner).maybeSingle();
       if (error || !passport || !passportUploadsOpen(passport.status))
         return Response.json({ error: "Passport uploads are closed." }, { status: 403 });
-      if (passportCategory === "passport_photo" && (preparing || pdfId.data)) throw Error("Choose an image for the passport-size photo.");
     }
     if (staffUpload) {
       const { data: role } = await db.from("user_roles").select("role").eq("user_id", user.id).single();
@@ -162,8 +161,6 @@ export async function POST(request: Request) {
     }
     if (!(file instanceof File)) throw Error("Choose a valid file to upload.");
     const validated = await validateCaseFile(file, true);
-    if (passportCategory === "passport_photo" && validated.mime !== "image/webp")
-      throw Error("Choose an image for the passport-size photo.");
     const id = pdfId.data || randomUUID();
     const path = `${owner}/${id}.${validated.extension}`;
     const upload = await admin.storage
