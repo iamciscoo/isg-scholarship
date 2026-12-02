@@ -105,12 +105,15 @@ export async function PackageProgress({
       )}
       {receipt.data && (
         <div className="receipt-actions">
-          <Link
-            className="text-link"
-            href={admin ? `/admin/receipts/${receipt.data.id}` : `/api/case-files/${receipt.data.id}`}
-          >
-            {admin ? translate("Open payment receipt →") : translate("Download your receipt")}
-          </Link>
+          {admin ? (
+            <Link className="text-link" href={`/admin/receipts/${receipt.data.id}`}>
+              {translate("Open payment receipt →")}
+            </Link>
+          ) : (
+            <a className="text-link" href={`/api/case-files/${receipt.data.id}`}>
+              {translate("Download your receipt")}
+            </a>
+          )}
           {(!staff || admin) && (
             <details className="package-gallery">
               <summary>

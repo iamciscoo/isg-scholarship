@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
   remove: vi.fn(),
   revalidate: vi.fn(),
+  updateTag: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({ requireStaff: mocks.requireStaff }));
 vi.mock("@/lib/supabase/admin", () => ({
@@ -18,7 +19,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     },
   }),
 }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate, updateTag: mocks.updateTag }));
 import sharp from "sharp";
 import { uploadMarketingImage, saveHomepageImage } from "@/features/admin/marketing-actions";
 beforeEach(() => {
@@ -70,4 +71,11 @@ it("does not allow private receipt paths as a homepage image", async () => {
   fd.set("image", "/api/case-files/90000000-0000-4000-8000-000000000001");
   expect((await saveHomepageImage({}, fd)).error).toBeTruthy();
   expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(mocks.updateTag).not.toHaveBeenCalled();
+});
+it("expires the public hero image after a successful change", async () => {
+  const fd = new FormData();
+  fd.set("image", "/images/study-1.webp");
+  expect((await saveHomepageImage({}, fd)).message).toBeTruthy();
+  expect(mocks.updateTag).toHaveBeenCalledExactlyOnceWith("homepage-image");
 });

@@ -1,5 +1,4 @@
 import { Text } from "@/lib/i18n/workspace-text";
-import Link from "next/link";
 import { usdLabel } from "@/lib/format";
 import { FileUpload } from "./file-upload";
 import { ReceiptPreview } from "./receipt-preview";
@@ -66,9 +65,9 @@ export function PaymentPanel({
         <ul className="case-file-list">
           {receipts.map((f, index) => (
             <li key={f.id}>
-              <Link href={`/api/case-files/${f.id}`}>
+              <a href={`/api/case-files/${f.id}`}>
                 <Text>{"Download your receipt"}</Text>
-              </Link>
+              </a>
               <span>
                 {<Text>{f.review_status === "pending" ? "Pending verification" : f.review_status}</Text>}
               </span>

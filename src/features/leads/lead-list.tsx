@@ -7,6 +7,7 @@ import { stageLabel } from "@/lib/validation/leads";
 import { consultationProgress, receiptTone } from "@/features/consultations/progress";
 import { Text } from "@/lib/i18n/workspace-text";
 import { getLocale } from "@/lib/i18n/server";
+import { workspaceDate } from "@/lib/i18n/workspace-date";
 import { LeadFilters, type LeadQuery } from "./lead-filters";
 import { ConsultationRows } from "./consultation-rows";
 export async function LeadList({ admin, query }: { admin: boolean; query: LeadQuery }) {
@@ -108,10 +109,7 @@ export async function LeadList({ admin, query }: { admin: boolean; query: LeadQu
                 receipt: record ? progress.receipt : "—",
                 receiptTone: record ? receiptTone(record.payment_status) : "",
                 application: record ? progress.application : "—",
-                received: new Intl.DateTimeFormat(locale, {
-                  dateStyle: "medium",
-                  timeZone: "Africa/Dar_es_Salaam",
-                }).format(new Date(lead.created_at)),
+                received: workspaceDate(locale, lead.created_at),
               };
             })}
           />

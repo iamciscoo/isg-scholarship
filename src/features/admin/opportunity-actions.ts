@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/session";
 import { promotionSchema } from "@/lib/validation/opportunities";
@@ -11,6 +11,7 @@ export async function deletePromotion(_: ActionState, fd: FormData): Promise<Act
   if (!key.success || !key.data) return { error: "Choose a programme to delete." };
   const { error } = await db.rpc("delete_study_promotion", { p_id: key.data });
   if (error) return { error: "The programme could not be deleted. Refresh the list and try again." };
+  updateTag("published-programmes");
   revalidatePath("/admin/packages");
   revalidatePath("/pathways");
   revalidatePath("/");
@@ -35,6 +36,7 @@ export async function savePromotion(_: ActionState, fd: FormData): Promise<Actio
     return { error: "Check the programme details and select at least one destination." };
   const { error } = await db.rpc("save_study_promotion", { p_id: key.data || null, p_data: parsed.data });
   if (error) return { error: "Programme could not be saved." };
+  updateTag("published-programmes");
   revalidatePath("/admin/packages");
   revalidatePath("/pathways");
   revalidatePath("/");

@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   remove: vi.fn(),
   revalidate: vi.fn(),
+  updateTag: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({ requireStaff: mocks.requireStaff }));
 vi.mock("@/lib/supabase/admin", () => ({
@@ -11,9 +12,9 @@ vi.mock("@/lib/supabase/admin", () => ({
     storage: { from: () => ({ remove: mocks.remove }) },
   }),
 }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate, updateTag: mocks.updateTag }));
 import { deleteScholarshipPackage } from "@/features/admin/scholarship-package-actions";
-import { deletePromotion } from "@/features/admin/opportunity-actions";
+import { deletePromotion, savePromotion } from "@/features/admin/opportunity-actions";
 
 const id = "80000000-0000-4000-8000-000000000001";
 const form = () => {
@@ -47,4 +48,28 @@ it("keeps a package that an application already references", async () => {
 it("deletes a public promotion", async () => {
   expect(await deletePromotion({}, form())).toEqual({ message: "Programme deleted." });
   expect(mocks.rpc).toHaveBeenCalledWith("delete_study_promotion", { p_id: id });
+  expect(mocks.updateTag).toHaveBeenCalledExactlyOnceWith("published-programmes");
+});
+
+it("expires published programme reads after an admin edit, including unpublishing", async () => {
+  const fd = form();
+  for (const [key, value] of Object.entries({
+    title: "Test programme",
+    destinations: "Canada",
+    studyLevel: "Undergraduate",
+    field: "Law",
+    fundingType: "Partial",
+    eligibility: "Example",
+    image: "/images/study-1.webp",
+  }))
+    fd.set(key, value);
+  mocks.rpc.mockResolvedValueOnce({ error: { message: "Failed" } });
+  expect((await savePromotion({}, fd)).error).toBeTruthy();
+  expect(mocks.updateTag).not.toHaveBeenCalled();
+  expect((await savePromotion({}, fd)).message).toBeTruthy();
+  expect(mocks.rpc).toHaveBeenCalledWith("save_study_promotion", {
+    p_id: id,
+    p_data: expect.objectContaining({ published: false }),
+  });
+  expect(mocks.updateTag).toHaveBeenCalledExactlyOnceWith("published-programmes");
 });

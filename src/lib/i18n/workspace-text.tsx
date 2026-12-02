@@ -1,6 +1,7 @@
 "use client";
 import { useLocale } from "./provider";
 import { translateWorkspace } from "./workspace-translate";
+import { workspaceDate } from "./workspace-date";
 
 export function useWorkspaceText() {
   const { m } = useLocale();
@@ -21,9 +22,5 @@ export function Text({
 
 export function DateText({ value, time = false }: { value: string; time?: boolean }) {
   const { locale } = useLocale();
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    ...(time ? { timeStyle: "short" as const } : {}),
-    timeZone: "Africa/Dar_es_Salaam",
-  }).format(new Date(value));
+  return workspaceDate(locale, value, time);
 }

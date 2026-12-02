@@ -1,10 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { authConfigured } from "@/lib/supabase/config";
+import { hasSupabaseCookie } from "@/lib/supabase/session-cookie";
 export type AccountSummary = { name: string; initials: string; avatar: string | null; href: string } | null;
 export const getAccountSummary = cache(async (): Promise<AccountSummary> => {
-  if (!authConfigured()) return null;
+  if (!authConfigured() || !hasSupabaseCookie((await cookies()).getAll())) return null;
   const db = await createClient();
   const {
     data: { user },

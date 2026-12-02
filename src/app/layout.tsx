@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { site } from "@/config/site";
 import "./globals.css";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { LocaleProvider } from "@/lib/i18n/provider";
+import { SiteLocaleProvider } from "@/lib/i18n/provider";
 import { WhatsApp } from "@/components/layout/whatsapp";
 import { TapFeedback } from "@/components/ui/tap-feedback";
 import { MobileInputVisibility } from "@/components/forms/mobile-input-visibility";
@@ -36,12 +36,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="skip-link" href="#main">
           {messages.ui.skip}
         </a>
-        <LocaleProvider locale={locale} messages={messages}>
+        <SiteLocaleProvider locale={locale}>
           {children}
           <WhatsApp />
           <TapFeedback />
           <MobileInputVisibility />
-        </LocaleProvider>
+        </SiteLocaleProvider>
       </body>
     </html>
   );

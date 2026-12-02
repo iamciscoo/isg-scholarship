@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { authConfigured } from "@/lib/supabase/config";
+import { publicReadClient } from "@/lib/supabase/public-read";
 export type MarketingImage = { id: string; path: string; label: string };
 export async function getMarketingImages(): Promise<MarketingImage[]> {
   if (!authConfigured()) return [];
@@ -23,7 +24,7 @@ export async function getEditorMarketingImages() {
 }
 export async function getHomepageImage() {
   if (!authConfigured()) return "/images/study-together.webp";
-  const db = await createClient();
+  const db = publicReadClient("homepage-image");
   const { data } = await db.from("site_presentation").select("hero_image").eq("id", true).maybeSingle();
   // The single config row can be absent on a freshly wiped database; fall back to the shipped asset.
   return (data?.hero_image as string) || "/images/study-together.webp";

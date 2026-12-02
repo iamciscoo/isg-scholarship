@@ -1,7 +1,7 @@
 "use server";
 import { storageBody } from "@/server/services/storage-body";
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/session";
 import { adminClient } from "@/lib/supabase/admin";
@@ -83,6 +83,7 @@ export async function saveHomepageImage(_: ActionState, fd: FormData): Promise<A
   if (!image.success) return { error: "Choose an approved image." };
   const { error } = await db.rpc("set_homepage_image", { p_image: image.data });
   if (error) return { error: "The homepage image could not be saved." };
+  updateTag("homepage-image");
   revalidatePath("/");
   revalidatePath("/admin/website");
   return { message: "Homepage image updated." };

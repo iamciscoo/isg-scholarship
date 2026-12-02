@@ -116,9 +116,9 @@ export default async function ApplicationDetails() {
               <section className="workspace-panel">
                 <div className="panel-head">
                   <span className="status-pill">{translate(fullApplicationStatusLabel(status))}</span>
-                  <Link className="text-link" href={`/api/application-pdf/${declaration.data.id}`}>
+                  <a className="text-link" href={`/api/application-pdf/${declaration.data.id}`}>
                     <Text>{"Download submitted application"}</Text>
-                  </Link>
+                  </a>
                 </div>
                 <p>
                   {declaration.data.submission_method === "staff"

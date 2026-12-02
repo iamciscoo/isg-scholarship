@@ -8,6 +8,7 @@ import { ReviewForm } from "./review-form";
 import { stageLabel } from "@/lib/validation/leads";
 import { Text } from "@/lib/i18n/workspace-text";
 import { getWorkspaceText, getLocale } from "@/lib/i18n/server";
+import { workspaceDate } from "@/lib/i18n/workspace-date";
 export async function LeadDetail({ id, admin }: { id: string; admin: boolean }) {
   const { db, user, role } = await requireStaff(admin);
   const [t, locale] = await Promise.all([getWorkspaceText(), getLocale()]);
@@ -86,11 +87,7 @@ export async function LeadDetail({ id, admin }: { id: string; admin: boolean }) 
                   {t(stageLabel(c.purpose))}: {t(c.granted ? "Granted" : "Declined")}
                   <br />
                   {c.policy_version} •{" "}
-                  {new Intl.DateTimeFormat(locale, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "Africa/Dar_es_Salaam",
-                  }).format(new Date(c.created_at))}
+                  {workspaceDate(locale, c.created_at, true)}
                 </p>
               ))
             )}

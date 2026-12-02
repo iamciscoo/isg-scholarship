@@ -1,19 +1,12 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { authConfigured, intakeConfigured, challengeRequired } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { intakeConfigured, challengeRequired } from "@/lib/supabase/config";
 import { requireUser } from "@/lib/auth/session";
 import { AssessmentForm } from "@/features/assessments/assessment-form";
 import { restoreConsultationDraft } from "@/lib/validation/consultation-draft";
 export const metadata = { title: "Start consultation", robots: { index: false, follow: false } };
 export default async function Consultation() {
-  if (!authConfigured()) redirect("/register?next=/consultation");
-  const db = await createClient();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) redirect("/register?next=/consultation");
-  const { profile, role } = await requireUser();
+  const { db, user, profile, role } = await requireUser("/register?next=/consultation");
   if (role !== "applicant") redirect(role === "admin" ? "/admin/consultations" : "/advisor");
   const existing = await db.from("consultation_cases").select("user_id").eq("user_id", user.id).maybeSingle();
   if (existing.error) throw Error("Consultation access unavailable");

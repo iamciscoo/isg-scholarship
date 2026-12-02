@@ -1,13 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { authConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { publicReadClient } from "@/lib/supabase/public-read";
 import type { Programme } from "@/lib/programmes";
 
 // No hardcoded fallback: an empty published catalogue must stay empty everywhere.
 export const getPublishedProgrammes = cache(async (): Promise<Programme[]> => {
   if (!authConfigured()) return [];
-  const db = await createClient();
+  const db = publicReadClient("published-programmes");
   const rows: Programme[] = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await db

@@ -1,5 +1,4 @@
 import { Text } from "@/lib/i18n/workspace-text";
-import Link from "next/link";
 import Image from "next/image";
 
 export function ReceiptPreview({ id, mime }: { id: string; mime: string }) {
@@ -7,12 +6,12 @@ export function ReceiptPreview({ id, mime }: { id: string; mime: string }) {
   if (mime !== "image/webp") {
     return (
       <div className="receipt-links">
-        <Link href={`${download}?preview=1`} target="_blank" rel="noopener noreferrer" className="text-link">
+        <a href={`${download}?preview=1`} target="_blank" rel="noopener noreferrer" className="text-link">
           <Text>{"View receipt PDF"}</Text>
-        </Link>
-        <Link href={download} className="text-link">
+        </a>
+        <a href={download} className="text-link">
           <Text>{"Download receipt PDF"}</Text>
-        </Link>
+        </a>
       </div>
     );
   }
@@ -21,12 +20,12 @@ export function ReceiptPreview({ id, mime }: { id: string; mime: string }) {
     <div className="receipt-preview">
       <Image src={preview} alt="Uploaded payment receipt" width={720} height={780} unoptimized />
       <div className="receipt-links">
-        <Link href={preview} target="_blank" rel="noopener" className="text-link">
+        <a href={preview} target="_blank" rel="noopener" className="text-link">
           <Text>{"Open receipt in a new tab"}</Text>
-        </Link>
-        <Link href={download} className="text-link">
+        </a>
+        <a href={download} className="text-link">
           <Text>{"Download receipt"}</Text>
-        </Link>
+        </a>
       </div>
     </div>
   );

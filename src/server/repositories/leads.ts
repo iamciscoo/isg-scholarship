@@ -4,6 +4,12 @@ import { leadStages } from "@/lib/validation/leads";
 import type { Advisor, Lead } from "@/features/leads/types";
 export const assessmentColumns =
   "id,applicant_id,reference,first_name,last_name,email,phone,nationality,residence,qualification,education_status,field_of_study,performance,graduation_year,english_status,study_level,preferred_fields,destinations,intake,funding,constraints_note,created_at";
+type LeadSummary = Pick<Lead, "id" | "stage" | "created_at"> & {
+  eligibility_assessments: Pick<
+    Lead["eligibility_assessments"],
+    "applicant_id" | "reference" | "first_name" | "last_name" | "email" | "study_level"
+  >;
+};
 export async function listLeads(
   db: SupabaseClient,
   query: { stage?: string; level?: string; page?: string; advisor?: string; from?: string; to?: string },
@@ -12,7 +18,7 @@ export async function listLeads(
   let request = db
     .from("leads")
     .select(
-      `id,assessment_id,stage,advisor_id,follow_up,created_at,eligibility_assessments!inner(${assessmentColumns})`,
+      "id,stage,created_at,eligibility_assessments!inner(applicant_id,reference,first_name,last_name,email,study_level)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -35,7 +41,7 @@ export async function listLeads(
     request = request.lt("created_at", `${query.to}T23:59:59.999Z`);
   const result = await request;
   return {
-    leads: (result.data || []) as unknown as Lead[],
+    leads: (result.data || []) as unknown as LeadSummary[],
     count: result.count || 0,
     error: result.error,
     page,

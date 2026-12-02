@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
+import { hasSupabaseCookie } from "@/lib/supabase/session-cookie";
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(randomUUID()).toString("base64");
   const development = process.env.NODE_ENV !== "production";
@@ -10,7 +11,11 @@ export async function proxy(request: NextRequest) {
   headers.set("x-isg-pathname", request.nextUrl.pathname);
   headers.set("Content-Security-Policy", csp);
   let response = NextResponse.next({ request: { headers } });
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    hasSupabaseCookie(request.cookies.getAll())
+  ) {
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -26,11 +31,15 @@ export async function proxy(request: NextRequest) {
         },
         cookies: {
           getAll: () => request.cookies.getAll(),
-          setAll: (values) => {
+          setAll: (values, cacheHeaders) => {
             values.forEach(({ name, value }) => request.cookies.set(name, value));
             headers.set("cookie", request.cookies.toString());
-            response = NextResponse.next({ request: { headers } });
+            const refreshed = NextResponse.next({ request: { headers } });
+            response.cookies.getAll().forEach((cookie) => refreshed.cookies.set(cookie));
+            response = refreshed;
             values.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+            response.headers.set("Cache-Control", "private, no-store");
+            Object.entries(cacheHeaders).forEach(([name, value]) => response.headers.set(name, value));
           },
         },
       },

@@ -70,9 +70,9 @@ export async function ApplicationReview({ id, admin = false }: { id: string; adm
         details={
           <>
             <div className="workspace-action-row case-actions">
-              <Link className="text-link" href={`/api/application-pdf/${id}`}>
+              <a className="text-link" href={`/api/application-pdf/${id}`}>
                 <Text>{"Download application"}</Text>
-              </Link>
+              </a>
               {current && application.data?.[0] && (
                 <Link className="text-link" href={`${area}/applications/${application.data[0].id}/application`}>
                   <Text>{"Edit application"}</Text>
